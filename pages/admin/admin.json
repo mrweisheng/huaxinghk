@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar",
+    "dev-reset": "/components/dev-reset/dev-reset",
+    "share-canvas": "/components/share-canvas/share-canvas"
+  }
+}

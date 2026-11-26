@@ -1,0 +1,120 @@
+<page-meta page-orientation="{{pageOrientation}}" />
+
+<view class="page {{isSigning ? 'landscape-page' : ''}}">
+  <!-- 手机号验证前：竖屏说明/验证入口 -->
+  <block wx:if="{{!isSigning}}">
+    <navigation-bar title="手寫簽名" background="#ffffff" color="#1a1a1a" back="{{true}}">
+    </navigation-bar>
+
+    <view class="sg-hint">
+      <view class="sg-title">{{title}}</view>
+      <view class="sg-sub">客戶：{{partyB}} · 請在下方區域手寫您的真實姓名</view>
+    </view>
+
+    <!-- 签署人信息：手机号是签署身份核验的必填项 -->
+    <view class="sg-id">
+      <view class="sg-id-row">
+        <view class="k">簽署人</view>
+        <view class="v">
+          <view class="sg-id-avatar">
+            <image wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill"></image>
+            <text wx:else>{{nickname ? nickname[0] : 'W'}}</text>
+          </view>
+          <text class="sg-id-name">{{nickname || 'WeChat 用戶'}}</text>
+          <text class="sg-id-edit" bindtap="openProfile">修改</text>
+        </view>
+      </view>
+      <view class="sg-id-row">
+        <view class="k">手機號碼</view>
+        <view class="v">
+          <text wx:if="{{phoneMasked}}" class="sg-id-phone">✓ {{phoneMasked}}</text>
+          <text wx:else class="sg-id-unverified">未驗證</text>
+        </view>
+      </view>
+      <view class="sg-id-note" wx:if="{{!phoneMasked}}">用於核實簽署人身份，簽署記錄只會保留遮蓋後的號碼</view>
+    </view>
+
+    <view class="sg-warn" wx:if="{{!phoneMasked}}">
+      <view class="sg-warn-dot"></view>
+      <view class="sg-warn-t">簽署需要手機號碼驗證（查閱合約無需驗證）。驗證後會自動進入橫屏簽名。</view>
+    </view>
+
+    <view class="sg-pad-wrap">
+      <!-- canvas 是原生组件，会覆盖在所有弹层之上：签署成功后直接销毁，其余弹层显示时隐藏 -->
+      <canvas type="2d" id="padPortrait" class="sg-pad" wx:if="{{!success}}"
+        disable-scroll="{{true}}"
+        hidden="{{showProfile || showPhoneSheet}}"
+        bindtouchstart="onTouchStart" catchtouchmove="onTouchMove" bindtouchend="onTouchEnd" bindtouchcancel="onTouchEnd"></canvas>
+      <view class="sg-ph" wx:if="{{!hasInk}}">
+        <block wx:if="{{phoneMasked}}">
+          <view class="sg-ph-ic">🖊</view>
+          <view>正在準備橫屏簽名…</view>
+        </block>
+        <block wx:else>
+          <view class="sg-ph-ic">🔒</view>
+          <view>驗證手機號碼後開始簽名</view>
+          <view class="sg-ph-sub">驗證後自動進入橫屏簽名</view>
+        </block>
+      </view>
+      <view class="sg-baseline"></view>
+    </view>
+
+    <view class="action-bar sg-action">
+      <view class="ab-txt">
+        <view>確認簽署即表示認可合約內容</view>
+        <view>簽名與時間將留存備查</view>
+      </view>
+      <view class="sg-btns">
+        <button class="btn-line" hover-class="hover-dim" bindtap="onClear" disabled="{{busy}}">清除重寫</button>
+        <button class="btn-wx sg-ok" hover-class="hover-dim" bindtap="onConfirm" disabled="{{!hasInk || busy}}">{{busy ? '簽署中…' : '確認簽署'}}</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 手机号验证后：横屏全屏签名 -->
+  <view class="sign-landscape" wx:else>
+      <view class="sl-head">
+        <view class="sl-close" bindtap="onCancelSign">✕</view>
+        <view class="sl-head-txt">
+          <view class="sl-title">{{title || '手寫簽名'}}</view>
+          <view class="sl-sub">客戶：{{partyB || '—'}} · 請橫向書寫</view>
+        </view>
+      </view>
+
+      <view class="sl-pad-wrap">
+        <canvas type="2d" id="padLandscape" class="sl-pad" wx:if="{{!success}}"
+          disable-scroll="{{true}}"
+          bindtouchstart="onTouchStart" catchtouchmove="onTouchMove" bindtouchend="onTouchEnd" bindtouchcancel="onTouchEnd"></canvas>
+        <view class="sl-ph" wx:if="{{!hasInk}}">
+          <view class="sl-ph-ic">🖊</view>
+          <view>在此橫向手寫簽名</view>
+          <view class="sl-ph-sub">可參考淡色姓名與虛線位置</view>
+        </view>
+      </view>
+
+      <view class="sl-actions">
+        <button class="btn-line sl-btn" hover-class="hover-dim" bindtap="onClear" disabled="{{busy}}">清除重寫</button>
+        <button class="btn-wx sl-btn sl-ok" hover-class="hover-dim" bindtap="onConfirm" disabled="{{!hasInk || busy}}">{{busy ? '簽署中…' : '確認簽署'}}</button>
+      </view>
+
+      <!-- 签署成功（横屏内弹出） -->
+      <view class="sg-mask sl-success" wx:if="{{success}}">
+        <view class="sg-panel fade-in">
+          <view class="sg-check">✓</view>
+          <view class="sg-ok-h">簽署成功</view>
+          <view class="sg-ok-p">{{title}}</view>
+          <view class="sg-ok-meta">
+            <view class="no">合約編號：{{rec.no}}</view>
+            <view>簽署時間：{{fmtTime}}</view>
+            <view wx:if="{{rec.phoneMasked}}">驗證手機號碼：{{rec.phoneMasked}}</view>
+          </view>
+          <button class="btn-wx sg-btn" hover-class="hover-dim" bindtap="viewContract">查看已簽合約</button>
+          <button class="btn-line sg-btn" hover-class="hover-dim" bindtap="goList">進入合約列表</button>
+        </view>
+      </view>
+    </view>
+
+  <profile-sheet show="{{showProfile}}" requirePhone="{{requirePhone}}" hint="{{profileHint}}"
+    bindclose="onProfileClose" bindsaved="onProfileSaved" />
+  <phone-sheet show="{{showPhoneSheet}}" bindsuccess="onPhoneSuccess" bindclose="onPhoneClose" />
+</view>

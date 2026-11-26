@@ -1,0 +1,39 @@
+<view class="pf-mask" wx:if="{{show}}" bindtap="onClose">
+  <view class="pf-panel" catchtap="noop">
+    <view class="pf-handle"></view>
+
+    <view class="pf-icon"><view class="pf-icon-phone"></view></view>
+    <view class="pf-title">手機號碼驗證</view>
+    <view class="pf-sub">{{reason}}</view>
+
+    <!-- 隐私协议未同意时，微信手机号接口会被拦截；手动输入不涉及，无需提示 -->
+    <view class="pf-privacy" wx:if="{{needsPrivacy && !manual}}">
+      <view class="pf-privacy-t">驗證前請先閱讀並同意<text class="pf-lnk" catchtap="openPrivacy">《私隱保護指引》</text></view>
+      <view class="pf-privacy-b" catchtap="onAgree">同意並繼續</view>
+    </view>
+
+    <!-- 方式 A：微信手机号快捷验证 -->
+    <block wx:if="{{!manual}}">
+      <button class="btn-wx pf-btn" open-type="{{needsPrivacy ? '' : 'getPhoneNumber'}}"
+        bindgetphonenumber="onGetPhone" bindtap="onPhoneTap" disabled="{{busy}}">
+        {{busy ? '驗證中…' : 'WeChat 手機號碼快速驗證'}}
+      </button>
+      <view class="pf-manual-link" wx:if="{{manualAllowed && !busy}}" bindtap="onManual">無法使用 WeChat 驗證？手動輸入手機號碼</view>
+    </block>
+
+    <!-- 方式 B：手动输入（微信手机号验证不可用时的退化路径） -->
+    <block wx:else>
+      <view class="pf-form-hint">{{manualHint || '請輸入本人手機號碼，用於核實簽署人身份'}}</view>
+      <input class="pf-input" type="number" maxlength="15" value="{{phone}}"
+        placeholder="手機號碼（8-15 位數字，支援港號）" placeholder-class="pf-ph" bindinput="onPhoneInput" />
+      <button class="btn-wx pf-btn" hover-class="hover-dim" bindtap="onManualSubmit" disabled="{{busy || !phone}}">
+        {{busy ? '驗證中…' : '提交手機號碼'}}
+      </button>
+      <view class="pf-manual-link" bindtap="onBackToWx">改用 WeChat 手機號碼快速驗證</view>
+    </block>
+
+    <button class="btn-line pf-btn pf-deny" bindtap="onClose" disabled="{{busy}}">暫不驗證</button>
+
+    <view class="pf-note">{{manual ? '只有簽署需要驗證，查閱合約無需驗證。號碼會遮蓋部分數字後儲存。' : '只有簽署需要驗證，查閱合約無需驗證。號碼由 WeChat 驗證，並會遮蓋部分數字後儲存。'}}</view>
+  </view>
+</view>

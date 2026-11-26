@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar",
+    "login-sheet": "/components/login-sheet/login-sheet",
+    "profile-sheet": "/components/profile-sheet/profile-sheet",
+    "dev-reset": "/components/dev-reset/dev-reset"
+  }
+}

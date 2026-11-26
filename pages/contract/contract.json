@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar",
+    "contract-paper": "/components/contract-paper/contract-paper",
+    "login-sheet": "/components/login-sheet/login-sheet",
+    "share-canvas": "/components/share-canvas/share-canvas"
+  }
+}

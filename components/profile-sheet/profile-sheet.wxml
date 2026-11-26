@@ -1,0 +1,51 @@
+<view class="ps-mask" wx:if="{{show}}" bindtap="onClose">
+  <view class="ps-panel" catchtap="noop">
+    <view class="ps-handle"></view>
+    <view class="ps-title">個人資料</view>
+    <view class="ps-sub">{{hint || '用於合約簽署頁展示，選填，可隨時修改'}}</view>
+
+    <!-- 隐私协议未同意时，头像昵称接口会被微信拦截 -->
+    <view class="ps-privacy" wx:if="{{needsPrivacy}}">
+      <view class="ps-privacy-t">設定頭像暱稱前，請先同意<text class="ps-lnk" catchtap="openPrivacy">《私隱保護指引》</text></view>
+      <view class="ps-privacy-b" catchtap="onAgree">同意並繼續</view>
+    </view>
+
+    <form bindsubmit="onSave">
+      <view class="ps-avatar-row">
+        <button class="ps-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar"
+          bindtap="onAvatarTap" hover-class="none">
+          <image wx:if="{{avatarUrl}}" class="ps-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="ps-avatar-ph">{{initial}}</view>
+          <view class="ps-cam"><view class="ps-cam-body"></view></view>
+        </button>
+        <view class="ps-avatar-tip">
+          <view class="ps-avatar-t">點按更換頭像</view>
+          <view class="ps-avatar-s">可使用 WeChat 頭像或相簿圖片</view>
+        </view>
+      </view>
+
+      <view class="ps-field">
+        <view class="ps-label">暱稱</view>
+        <input class="ps-input" type="nickname" name="nickname" value="{{nickname}}"
+          placeholder="點按輸入框，可一鍵使用 WeChat 暱稱" bindinput="onNickInput" maxlength="30" />
+      </view>
+
+      <view class="ps-field">
+        <view class="ps-label">手機號碼<text class="ps-opt">{{requirePhone ? '簽署前必須提供' : '用於核實簽署人身份'}}</text></view>
+        <view wx:if="{{phoneMasked}}" class="ps-phone-done"><text class="ps-phone-ok">✓</text>{{phoneMasked}}</view>
+        <view wx:else class="ps-phone-btn" hover-class="hover-dim" bindtap="openPhone">WeChat 手機號碼快速驗證</view>
+      </view>
+
+      <button class="btn-wx ps-save" form-type="submit" hover-class="hover-dim" disabled="{{busy}}">
+        {{busy ? '儲存中…' : '儲存'}}
+      </button>
+      <button class="btn-line ps-skip" hover-class="hover-dim" bindtap="onClose" disabled="{{busy}}">稍後再說</button>
+    </form>
+
+    <view class="ps-note">頭像及暱稱只用於展示；手機號碼只用於核實簽署人身份，顯示時會遮蓋部分數字</view>
+  </view>
+</view>
+
+<!-- 手机号验证弹层：与个人资料层同级，叠在上面（放在面板外，避免被面板的动画变换影响定位） -->
+<phone-sheet show="{{showPhone}}" reason="手機號碼用於核實簽署人身份，驗證後才能簽署合約"
+  bindsuccess="onPhoneDone" bindclose="onPhoneClose" />

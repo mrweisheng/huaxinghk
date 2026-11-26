@@ -1,0 +1,54 @@
+.ps-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(15,20,25,.5);
+  z-index: 110; display: flex; align-items: flex-end; }
+.ps-panel { width: 100%; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: #fff; border-radius: 40rpx 40rpx 0 0;
+  padding: 20rpx 44rpx calc(32rpx + env(safe-area-inset-bottom)); animation: psUp .28s cubic-bezier(.2,.8,.3,1); }
+@keyframes psUp { from { transform: translateY(100%); } to { transform: none; } }
+.ps-handle { width: 72rpx; height: 8rpx; border-radius: 999rpx; background: #e3e5e8; margin: 0 auto 28rpx; }
+.ps-title { font-size: 36rpx; font-weight: 800; text-align: center; }
+.ps-sub { font-size: 22rpx; color: #949aa2; text-align: center; margin-top: 10rpx; line-height: 1.6; }
+
+.ps-privacy { display: flex; align-items: center; gap: 16rpx; margin-top: 24rpx; padding: 18rpx 22rpx;
+  background: #fff8e8; border: 1rpx solid #ffe3a8; border-radius: 18rpx; }
+.ps-privacy-t { flex: 1; font-size: 21rpx; color: #8a6412; line-height: 1.5; }
+.ps-lnk { color: #c07a00; }
+.ps-privacy-b { flex: none; font-size: 22rpx; font-weight: 600; color: #fff; background: #f0a020;
+  padding: 10rpx 24rpx; border-radius: 999rpx; }
+
+/* 头像编辑区 */
+.ps-avatar-row { display: flex; align-items: center; gap: 28rpx; margin-top: 30rpx; padding: 26rpx;
+  background: #fafbfc; border: 1rpx solid #eef0f2; border-radius: 26rpx; }
+.ps-avatar-btn { position: relative; width: 152rpx; height: 152rpx; flex: none; padding: 0; margin: 0;
+  background: transparent; border-radius: 50%; overflow: visible; line-height: 1; }
+.ps-avatar-img { width: 152rpx; height: 152rpx; border-radius: 50%; display: block; }
+.ps-avatar-ph { width: 152rpx; height: 152rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 56rpx; font-weight: 700; color: #fff; background: linear-gradient(140deg, #5cd39a, #079a4d);
+  box-shadow: inset 0 0 0 5rpx rgba(255,255,255,.32); }
+/* CSS 相机角标，避免 emoji 在 iOS/Android 渲染不一致 */
+.ps-cam { position: absolute; right: 0; bottom: 0; width: 52rpx; height: 52rpx; border-radius: 50%;
+  background: #fff; border: 1rpx solid #e6e9ec; box-shadow: 0 6rpx 16rpx rgba(0,0,0,.12);
+  display: flex; align-items: center; justify-content: center; }
+.ps-cam-body { position: relative; width: 25rpx; height: 19rpx; border-radius: 5rpx; background: var(--wx); }
+.ps-cam-body::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8rpx; height: 8rpx;
+  border-radius: 50%; border: 2rpx solid #fff; transform: translate(-50%,-50%); }
+.ps-cam-body::after { content: ""; position: absolute; left: 7rpx; top: -4rpx; width: 11rpx; height: 5rpx;
+  border-radius: 3rpx 3rpx 0 0; background: var(--wx); }
+.ps-avatar-tip { flex: 1; min-width: 0; }
+.ps-avatar-t { font-size: 27rpx; font-weight: 600; color: #1f2937; }
+.ps-avatar-s { font-size: 21rpx; color: #9aa0a6; margin-top: 8rpx; line-height: 1.5; }
+
+.ps-field { margin-top: 26rpx; }
+.ps-label { font-size: 22rpx; color: #8a9099; margin-bottom: 12rpx; }
+.ps-opt { color: #b9bfc6; margin-left: 10rpx; font-size: 20rpx; }
+.ps-input { width: 100%; height: 88rpx; background: #f7f8fa; border: 1rpx solid #eef0f2; border-radius: 20rpx;
+  padding: 0 24rpx; font-size: 28rpx; color: #1a1a1a; }
+.ps-phone-btn { width: 100%; height: 88rpx; display: flex; align-items: center; justify-content: center; gap: 10rpx;
+  background: rgba(7,193,96,.07); border: 1rpx dashed rgba(7,193,96,.45); border-radius: 20rpx;
+  color: #0a9e50; font-size: 26rpx; font-weight: 600; }
+.ps-phone-done { height: 88rpx; display: flex; align-items: center; gap: 12rpx; padding: 0 24rpx;
+  background: #f7f8fa; border: 1rpx solid #eef0f2; border-radius: 20rpx; font-size: 28rpx; color: #333; }
+.ps-phone-ok { color: var(--wx); font-weight: 700; }
+
+.ps-save { width: 100%; margin-top: 32rpx; padding: 25rpx 0; }
+.ps-skip { width: 100%; margin-top: 18rpx; color: #666; }
+.ps-note { text-align: center; font-size: 20rpx; color: #b5b5b5; margin-top: 22rpx; line-height: 1.6; }

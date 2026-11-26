@@ -1,0 +1,103 @@
+
+<!-- 一格：按原文本的换行分行；含数字的片段（金额、电话、证件号）不从中断行 -->
+<template name="bcell">
+  <view class="b-cell {{c.cls}}">
+    <view class="b-line {{ln.en ? 'b-en' : ''}} {{ln.cls || ''}}" wx:for="{{c.lines}}" wx:for-item="ln" wx:key="index">
+      <text wx:for="{{ln.segs}}" wx:for-item="sg" wx:key="index" class="{{sg.n === 1 ? 'b-num' : (sg.n === 2 ? 'b-numl' : '')}}">{{sg.t}}</text>
+    </view>
+  </view>
+</template>
+
+<!-- 表格：版式由 table-model.js 从数据形态推断，组 → 行 → 格 -->
+<template name="btable">
+  <view class="b-tbl b-{{m.kind}}" wx:if="{{m}}">
+    <view class="b-grp" wx:for="{{m.groups}}" wx:for-item="g" wx:key="index" wx:if="{{g.length}}">
+      <view class="b-row" wx:for="{{g}}" wx:for-item="r" wx:key="index">
+        <template is="bcell" wx:for="{{r}}" wx:for-item="c" wx:key="index" data="{{c: c}}" />
+      </view>
+    </view>
+  </view>
+</template>
+
+<!-- 内容块渲染：h / p / table（顺序照抄服务端 blocks） -->
+<template name="blocks">
+  <block wx:for="{{list}}" wx:key="index">
+    <view wx:if="{{item.kind === 'h'}}" class="b-h">
+      <text class="b-h-cn">{{item.text}}</text><text wx:if="{{item.en}}" class="b-h-en">{{item.en}}</text>
+    </view>
+    <view wx:elif="{{item.kind === 'p'}}" class="b-p">{{item.text}}</view>
+    <template wx:elif="{{item.kind === 'table'}}" is="btable" data="{{m: item.model}}" />
+  </block>
+</template>
+
+<!-- sign 块：双方各一张竖排卡（高才移民的四列两行也在 JS 里重组成两列） -->
+<template name="signblock">
+  <view class="sg-wrap" wx:if="{{m}}">
+    <view class="sg-a">
+      <view class="sg-cell" wx:for="{{m.cells}}" wx:key="index">
+        <block wx:for="{{item.lines}}" wx:for-item="ln" wx:key="index">
+          <view wx:if="{{ln.img}}" class="sg-slot">
+            <image src="{{ln.img}}" mode="widthFix" style="width: {{ln.imgW}}rpx;" />
+          </view>
+          <view wx:elif="{{ln.empty}}" class="sg-slot sg-empty"></view>
+          <view wx:else class="sg-line {{ln.cls || ''}}">{{ln.text}}</view>
+        </block>
+      </view>
+    </view>
+  </view>
+</template>
+
+<view class="paper {{showRibbon ? 'has-ribbon' : ''}} {{mode === 'preview' ? 'is-preview' : ''}}" wx:if="{{contract}}">
+  <view class="ribbon" wx:if="{{showRibbon}}">✓ 已簽署</view>
+  <view class="paper-title b-title">{{titleText}}</view>
+  <view class="paper-sub b-sub" wx:if="{{subText}}">{{subText}}</view>
+  <view class="b-meta" wx:if="{{metaText}}">{{metaText}}</view>
+
+  <!-- 未登录：脱敏双方信息 + 一段预览 + 登录门禁。纸面撑满一屏，门禁落在纸面底部 -->
+  <block wx:if="{{mode === 'preview'}}">
+    <view class="paper-parties">
+      <view>本公司：{{partyA}}</view>
+      <view>客　戶：<text class="masked">{{maskName}}</text></view>
+      <view>證件號碼：<text class="masked">{{maskId}}</text></view>
+    </view>
+    <view class="preview-body" wx:if="{{headBlocks.length}}">
+      <template is="blocks" data="{{list: headBlocks}}" />
+    </view>
+    <!-- 「隐藏正文」占位：吃掉预览正文与登录门禁之间的剩余高度，内容多于一屏时自然缩没 -->
+    <view class="ghost">
+      <view class="ghost-bar" wx:for="{{ghostBars}}" wx:key="*this"></view>
+    </view>
+    <view class="gate">
+      <view class="gate-h"><text class="gate-lock">🔒</text>登入後查看完整合約</view>
+      <view class="gate-p">完整條款、金額及簽署頁僅向合約相關方開放</view>
+      <button class="btn-wx gate-btn" hover-class="hover-dim" bindtap="onLogin">查看全部 · WeChat 登入</button>
+      <view class="safe-note">WeChat 登入 · 無需手機號碼</view>
+    </view>
+  </block>
+
+  <!-- 已登录 / 示例：完整 blocks -->
+  <block wx:else>
+    <template is="blocks" data="{{list: bodyBlocks}}" />
+    <template is="signblock" data="{{m: signModel}}" />
+
+    <view class="sign-zone" wx:if="{{showSignZone}}">
+      <view class="sz-h">✍️ 客戶簽署區</view>
+      <view class="sign-box {{canSign ? '' : 'locked'}}" hover-class="{{canSign ? 'hover-dim' : 'none'}}" bindtap="onSign">
+        <view class="pen-ic">{{canSign ? '🖊' : '🔒'}}</view>
+        <view>{{canSign ? '點按此處，手寫簽名' : '閱讀至合約底部後可簽署'}}</view>
+      </view>
+      <view class="sz-hint">{{canSign ? '確認簽署即表示認可合約內容' : '請繼續下滑，閱讀完全部條款'}}</view>
+    </view>
+
+    <view class="sign-block" wx:if="{{showSignedInfo}}">
+      <view class="sz-h">📋 簽署資訊</view>
+      <view class="sb-line">客戶：{{contract.partyB}}</view>
+      <view class="sb-line" wx:if="{{signed.nickname}}">簽署人「{{signed.nickname}}」手寫簽名</view>
+      <view class="sb-line">簽署時間：{{fmtTime}}</view>
+      <view class="evidence">
+        <view><text class="b">簽署記錄編號：</text>{{signed.no}}</view>
+        <view><text class="b">記錄說明：</text>簽署人與簽署時間將留存，供雙方核對。</view>
+      </view>
+    </view>
+  </block>
+</view>

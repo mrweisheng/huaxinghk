@@ -1,0 +1,120 @@
+<view class="page">
+  <navigation-bar title="{{contract ? contract.title : '合約詳情'}}" background="#ffffff" color="#1a1a1a" back="{{canBack}}">
+    <view slot="left" wx:if="{{!canBack}}" class="nav-home" bindtap="goHome">⌂</view>
+  </navigation-bar>
+
+  <view class="progress {{mode === 'admin' ? 'blue' : ''}}" wx:if="{{mode !== 'preview'}}">
+    <view style="width: {{progress * 100}}%"></view>
+  </view>
+
+  <scroll-view id="scrollView" class="body" scroll-y scroll-with-animation scroll-into-view="{{intoView}}" bindscroll="onScroll">
+    <!-- 滚动区内容。未登录（preview）时加 fill：内容至少撑满一屏，纸面吃掉剩余高度，登录门禁落在纸面底部 -->
+    <view id="scrollInner" class="scroll-inner {{mode === 'preview' ? 'fill' : ''}}"
+      style="{{mode === 'preview' && innerMinHeight ? 'min-height: ' + innerMinHeight + 'px;' : ''}}">
+      <!-- 示例合同横幅：游客看的是本地样例（只读）；登录用户看的是服务端下发的本人示例（可签可下载） -->
+      <view class="sample-banner fade-in" wx:if="{{contract.sample && loaded}}">
+        <view class="spb-ic">📄</view>
+        <view class="spb-txt">
+          <view>示例合約 · 僅供體驗</view>
+          <view wx:if="{{mode === 'sample'}}">內容為模擬樣本，並非真實檔案，不支援簽署</view>
+          <view wx:else>客戶資訊為「測試用戶」，可體驗簽署與下載，不構成真實交易</view>
+        </view>
+      </view>
+
+      <!-- 分享来源横幅（压缩为单行高度，给首屏登录提醒留空间） -->
+      <view class="share-banner fade-in" wx:if="{{fromShare && loaded && mode !== 'admin'}}">
+        <view class="sb-avatar">{{forwardBy[0]}}</view>
+        <view class="sb-txt">
+          <view>{{forwardBy}} 向您轉發了這份合約</view>
+          <view>請核對資料後登入查看</view>
+        </view>
+      </view>
+
+      <contract-paper class="{{mode === 'preview' ? 'paper-host' : ''}}"
+        contract="{{contract}}"
+        mode="{{mode}}"
+        signed="{{signed}}"
+        partyA="{{partyA}}"
+        canSign="{{readBottom}}"
+        bindsign="onSign"
+        bindlogin="onGateLogin" />
+
+      <view id="sign-anchor" class="anchor"></view>
+
+      <!-- 管理员：客户与流转信息 -->
+      <view class="cust-block fade-in" wx:if="{{mode === 'admin' && loaded}}">
+        <view class="h">客戶與流轉資訊</view>
+        <view class="cb-demo">⚠ 置頂 / 催簽 / 轉發記錄為本地模擬資料，伺服器暫未提供此功能</view>
+        <view class="cb-row">
+          <view class="k">客戶</view>
+          <view class="v"><text class="b">{{contract.partyB}}</text></view>
+        </view>
+        <view class="cb-row">
+          <view class="k">簽署狀態</view>
+          <view class="v">
+            <text wx:if="{{signed}}" class="ok-txt">已簽署 · {{fmtTime}}</text>
+            <text wx:else class="warn-txt">待簽署{{reminds ? ' · 已催簽 ' + reminds + ' 次' : ''}}</text>
+          </view>
+        </view>
+        <view class="cb-row">
+          <view class="k">置頂</view>
+          <view class="v">{{pinned ? '已置頂，客戶端優先展示' : '未置頂'}}</view>
+        </view>
+        <view class="cb-row">
+          <view class="k">轉發記錄</view>
+          <view class="v">
+            <view wx:if="{{!forwards.length}}" class="muted">暫無轉發</view>
+            <view wx:else class="fwd-log">
+              <view class="fl" wx:for="{{forwards}}" wx:key="time">
+                <text class="b">{{item.by}}</text><text>發起 WeChat 轉發</text><text class="t">{{item.timeText}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-bar" wx:if="{{loaded && mode === 'full'}}">
+    <view class="ab-txt">
+      <view>{{readBottom ? '已讀至底部，可以確認' : '請仔細閱讀全部條款'}}</view>
+      <view>{{readBottom ? '確認簽署即表示認可合約內容' : '閱讀進度 ' + progressPct + '%'}}</view>
+    </view>
+    <button class="btn-wx" hover-class="hover-dim" bindtap="onBottomBtn">{{readBottom ? '🖊 去簽署' : '閱讀至底部 ↓'}}</button>
+  </view>
+
+  <view class="action-bar" wx:if="{{loaded && mode === 'signed'}}">
+    <view class="ab-txt">
+      <view class="ok">✓ 已於 {{fmtTime}} 簽署</view>
+      <view class="no">合約編號 {{signed.no}}</view>
+    </view>
+    <button class="btn-line" hover-class="hover-dim" bindtap="onDownload">下載合約</button>
+    <button class="btn-line" hover-class="hover-dim" bindtap="goList">合約列表</button>
+  </view>
+
+  <view class="action-bar" wx:if="{{loaded && mode === 'sample'}}">
+    <view class="ab-txt">
+      <view>示例合約僅供查閱</view>
+      <view wx:if="{{hasSession}}">模擬樣本，不支援簽署；真實合約請從合約列表進入</view>
+      <view wx:else>登入後可查閱公司發送給您的合約</view>
+    </view>
+    <button wx:if="{{hasSession}}" class="btn-line" hover-class="hover-dim" bindtap="goList">進入合約列表</button>
+    <button wx:else class="btn-wx" hover-class="hover-dim" bindtap="onLoginTap">WeChat 登入</button>
+  </view>
+
+  <view class="action-bar" wx:if="{{loaded && mode === 'admin'}}">
+    <button class="btn-line gold" hover-class="hover-dim" bindtap="onTogglePin">{{pinned ? '★ 已置頂' : '☆ 置頂'}}</button>
+    <button class="btn-line" hover-class="hover-dim" bindtap="onRemind" wx:if="{{!signed}}">催簽{{reminds ? '(' + reminds + ')' : ''}}</button>
+    <button class="btn-line" hover-class="hover-dim" bindtap="onDownload">下載</button>
+    <button class="btn-wx blue ab-share" hover-class="hover-dim" open-type="share">↗ 轉發給客戶</button>
+  </view>
+
+  <login-sheet show="{{showLogin}}" reason="{{loginReason}}"
+    bindsuccess="onLoginSuccess" bindclose="onLoginClose" />
+
+  <!-- 转发卡片图的离屏画布（见 renderShareCard） -->
+  <share-canvas id="shareCanvas" />
+</view>

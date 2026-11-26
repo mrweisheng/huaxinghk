@@ -1,0 +1,14 @@
+.lh-info { flex: 1; min-width: 0; }
+.lh-user { background: linear-gradient(140deg, rgba(255,255,255,.34), rgba(255,255,255,.12)); font-weight: 700; }
+.lh-brand { background: rgba(255,255,255,.16); font-family: "Songti SC","Songti TC","SimSun","PMingLiU",serif; font-weight: 700; }
+.lh-login { margin-left: auto; flex: none; background: #fff; color: var(--wx-deep); font-size: 23rpx; font-weight: 700;
+  padding: 14rpx 26rpx; border-radius: 999rpx; box-shadow: 0 8rpx 24rpx rgba(0,0,0,.12); }
+.guest-note { background: #fff; border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 20rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0,0,0,.06); border: 1rpx solid rgba(7,193,96,.18); }
+.gn-h { font-size: 25rpx; font-weight: 700; color: #333; }
+.gn-p { font-size: 22rpx; color: #888; line-height: 1.8; margin-top: 10rpx; }
+.cc-sample { flex: none; font-size: 20rpx; color: var(--adm); background: rgba(63,140,255,.08);
+  border: 1rpx solid rgba(63,140,255,.3); padding: 4rpx 14rpx; border-radius: 999rpx; font-weight: 600; }
+.list-hint { font-size: 21rpx; color: #999; text-align: center; margin: -8rpx 0 20rpx; line-height: 1.6; }
+.empty > view:last-child { white-space: pre-line; }
+.internal-foot { text-align: center; font-size: 19rpx; color: #b7bcc2; padding: 28rpx 20rpx 10rpx; line-height: 1.6; }

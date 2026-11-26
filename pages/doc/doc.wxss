@@ -1,0 +1,7 @@
+.doc { padding: 40rpx 40rpx 80rpx; background: #fff; min-height: 100%; }
+.doc-h { font-size: 40rpx; font-weight: 800; letter-spacing: 1rpx; }
+.doc-upd { font-size: 21rpx; color: #a0a6ad; margin-top: 12rpx; }
+.doc-sec { margin-top: 40rpx; }
+.doc-sh { font-size: 27rpx; font-weight: 700; color: #1f2937; }
+.doc-p { font-size: 25rpx; color: #5b6470; line-height: 1.9; margin-top: 12rpx; text-align: justify; }
+.doc-foot { margin-top: 56rpx; padding-top: 24rpx; border-top: 1rpx solid #f0f1f3; font-size: 20rpx; color: #b5b5b5; }

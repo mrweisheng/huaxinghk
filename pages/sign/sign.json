@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar",
+    "profile-sheet": "/components/profile-sheet/profile-sheet",
+    "phone-sheet": "/components/phone-sheet/phone-sheet"
+  },
+  "pageOrientation": "auto",
+  "disableScroll": true
+}

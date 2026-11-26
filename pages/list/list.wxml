@@ -1,0 +1,114 @@
+<view class="page">
+  <navigation-bar title="合約管理" background="#07c160" color="#ffffff" back="{{false}}">
+  </navigation-bar>
+
+  <scroll-view class="body" scroll-y>
+    <!-- 游客头部：品牌 + 登录入口 -->
+    <view class="list-head" wx:if="{{guest}}">
+      <view class="lh-row">
+        <view class="lh-avatar lh-brand">華</view>
+        <view class="lh-info">
+          <view class="lh-hi">華星合同簽</view>
+          <view class="lh-sub">公司內部使用 · 下方為示例合約</view>
+        </view>
+        <view class="lh-login" bindtap="onLoginTap">WeChat 登入</view>
+      </view>
+      <view class="lh-stats">
+        <view class="lh-stat"><view>{{stats.all}}</view><view>示例合約</view></view>
+        <view class="lh-stat"><view>{{stats.signed}}</view><view>已簽署</view></view>
+        <view class="lh-stat"><view>{{stats.pending}}</view><view>待簽署</view></view>
+      </view>
+    </view>
+
+    <!-- 登录用户头部 -->
+    <view class="list-head" wx:else>
+      <view class="lh-row">
+        <view class="lh-avatar lh-user" bindtap="openProfile">
+          <image wx:if="{{session.avatarUrl}}" src="{{session.avatarUrl}}" mode="aspectFill"></image>
+          <text wx:else>{{session.nickname ? session.nickname[0] : 'W'}}</text>
+        </view>
+        <view class="lh-info">
+          <view class="lh-hi">您好，{{session.nickname || 'WeChat 用戶'}}</view>
+          <view class="lh-sub" wx:if="{{!session.profileCompleted}}" bindtap="openProfile">點按頭像完善資料 ›</view>
+          <view class="lh-sub" wx:else>內部合約查閱 · WeChat 登入</view>
+        </view>
+        <view class="lh-logout" bindtap="onLogout">登出</view>
+      </view>
+      <view class="lh-stats">
+        <view class="lh-stat"><view>{{stats.all}}</view><view>全部合約</view></view>
+        <view class="lh-stat"><view>{{stats.signed}}</view><view>已簽署</view></view>
+        <view class="lh-stat"><view>{{stats.pending}}</view><view>待簽署</view></view>
+      </view>
+    </view>
+
+    <view class="list-body">
+      <!-- 登录目的说明（审核要求：向用户说明为什么要登录） -->
+      <view class="guest-note" wx:if="{{guest}}">
+        <view class="gn-h">🔒 為什麼需要登入？</view>
+        <view class="gn-p">本小程式僅面向華星公司及其已有客戶，用於查閱與確認雙方合約，不對外開放登記。合約涉及您的姓名、證件與金額等資訊，WeChat 登入後可查看與您相關的合約。登入僅取得 WeChat 身份識別碼，不讀取頭像暱稱。</view>
+      </view>
+
+      <view class="chips">
+        <view class="chip {{filter === 'all' ? 'active' : ''}}" data-f="all" bindtap="setFilter">全部<text class="cnt">{{stats.all}}</text></view>
+        <view class="chip {{filter === 'pending' ? 'active' : ''}}" data-f="pending" bindtap="setFilter">待簽署<text class="cnt">{{stats.pending}}</text></view>
+        <view class="chip {{filter === 'signed' ? 'active' : ''}}" data-f="signed" bindtap="setFilter">已簽署<text class="cnt">{{stats.signed}}</text></view>
+      </view>
+
+      <!-- 服务端命中数超过单次返回上限 -->
+      <view class="list-hint" wx:if="{{totalHint}}">合約數量較多，{{totalHint}}</view>
+
+      <!-- 加载失败：留在本页重试 -->
+      <view class="load-error" wx:if="{{error}}">
+        <view class="le-txt">合約列表載入失敗：{{error}}</view>
+        <view class="le-btns"><button class="btn-line" hover-class="hover-dim" bindtap="retry">重試</button></view>
+      </view>
+
+      <block wx:if="{{loaded}}">
+        <block wx:for="{{items}}" wx:key="id">
+          <view wx:if="{{filter === 'all' || (filter === 'signed') === item.signed}}"
+            class="contract-card {{item.signed ? 'signed' : 'pending'}} fade-in"
+            data-id="{{item.id}}" bindtap="openContract" hover-class="hover-dim">
+            <view class="cc-top">
+              <view class="cc-title">{{item.title}}</view>
+              <view class="cc-sample" wx:if="{{item.sample}}">示例</view>
+              <view class="cc-status {{item.signed ? 's' : 'p'}}">{{item.signed ? '✓ 已簽署' : '待簽署'}}</view>
+            </view>
+            <view class="cc-meta">編號 <text class="b">{{item.no}}</text><block wx:if="{{item.amount}}"> · 金額 <text class="b">{{item.amount}}</text></block></view>
+            <view class="cc-bottom">
+              <block wx:if="{{item.signed}}">
+                <image wx:if="{{item.sigPath}}" class="cc-sig" src="{{item.sigPath}}" mode="aspectFit"></image>
+                <view wx:else class="cc-sigtext">{{item.sigText}}</view>
+                <view class="cc-time">{{item.timeText}}</view>
+              </block>
+              <block wx:else>
+                <view class="cc-time">簽訂日期 {{item.date}}</view>
+                <view class="cc-cta" data-id="{{item.id}}" catchtap="goSign">{{item.sample && guest ? '查看示例' : (guest ? '登入查看詳情' : '去簽署')}}</view>
+              </block>
+              <view class="cc-arrow">›</view>
+            </view>
+          </view>
+        </block>
+
+        <view class="empty" wx:if="{{!items.length}}">
+          <view class="e-ic">📄</view>
+          <view>{{'暫無合約\n收到管理員轉發的合約後，會出現在這裏'}}</view>
+        </view>
+        <view class="empty" wx:elif="{{filter === 'pending' && !stats.pending}}">
+          <view class="e-ic">✅</view>
+          <view>太棒了，所有合約均已簽署</view>
+        </view>
+        <view class="empty" wx:elif="{{filter === 'signed' && !stats.signed}}">
+          <view class="e-ic">🖊</view>
+          <view>還沒有已簽署的合約</view>
+        </view>
+      </block>
+
+      <view class="internal-foot">本小程式僅限{{companyName}}及公司客戶使用，不對外開放登記</view>
+    </view>
+  </scroll-view>
+
+  <login-sheet show="{{showLogin}}" reason="{{loginReason}}" sampleId="{{guest ? sampleId : ''}}"
+    bindsuccess="onLoginSuccess" bindclose="onLoginClose" bindsample="onSampleBrowse" />
+  <profile-sheet show="{{showProfile}}" bindclose="onProfileClose" bindsaved="onProfileSaved" />
+  <dev-reset />
+</view>

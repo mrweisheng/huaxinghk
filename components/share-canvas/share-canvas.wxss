@@ -1,0 +1,4 @@
+/* 画布留在视口内但几乎不可见：display:none / visibility:hidden 会让部分机型
+   不参与渲染导致导出空白；用 opacity:0.01 + 负层级既不影响页面，也能稳定导出 */
+.share-canvas { position: fixed; left: 0; top: 0; width: 500px; height: 400px;
+  opacity: 0.01; z-index: -1; pointer-events: none; }

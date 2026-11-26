@@ -1,0 +1,2 @@
+<!-- 只用来画转发卡片图并导出的画布，不参与页面显示 -->
+<canvas type="2d" id="card" class="share-canvas"></canvas>

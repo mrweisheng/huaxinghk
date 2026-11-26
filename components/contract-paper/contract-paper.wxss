@@ -1,0 +1,160 @@
+.paper {
+  margin: 24rpx; background: var(--paper); border-radius: 12rpx; padding: 52rpx 44rpx 60rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,.06), 0 0 0 1rpx var(--paper-line);
+  color: var(--paper-ink); position: relative;
+}
+.paper::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8rpx;
+  background: linear-gradient(90deg, #d0342c, #b03a3e); border-radius: 12rpx 12rpx 0 0; }
+.paper.is-preview { padding-top: 40rpx; padding-bottom: 44rpx;
+  display: flex; flex-direction: column; flex: 1; }
+.paper.is-preview .b-title { font-size: 52rpx; margin: 10rpx 0 6rpx; }
+.paper.is-preview .b-meta { margin-bottom: 18rpx; }
+
+/* —— blocks 渲染样式（docs/对外合同查询接口说明.md 的样式规范，px×2=rpx）—— */
+/* 字号按文档实测值换算：title 29px / subtitle 13px / meta 10px / h 中文 19px·英文 12px / p 13px / table 13px */
+.b-title, .b-sub, .b-meta, .b-h, .b-p, .b-tbl, .sg-wrap {
+  font-family: "Microsoft YaHei", -apple-system, "PingFang SC", "Source Han Sans SC", sans-serif;
+}
+.b-title { font-size: 58rpx; font-weight: 700; text-align: center; color: #17324D; letter-spacing: 2rpx; margin: 20rpx 0 8rpx; line-height: 1.4; }
+.b-sub { font-size: 26rpx; font-weight: 700; text-align: center; color: #B58A3A; letter-spacing: 2rpx; text-transform: uppercase; margin-bottom: 16rpx; }
+.b-meta { font-size: 20rpx; font-weight: 700; color: #6F7E8C; margin-bottom: 28rpx; line-height: 1.6; }
+.b-h { margin: 30rpx 0 12rpx; }
+.b-h-cn { font-size: 38rpx; font-weight: 700; color: #1D2733; }
+.b-h-en { font-size: 24rpx; font-weight: 600; color: #B58A3A; margin-left: 16rpx; letter-spacing: 1rpx; }
+.b-p { font-size: 26rpx; line-height: 1.6; color: #1D2733; text-align: justify; margin-bottom: 14rpx; }
+/* —— table 块：组 → 行 → 格，版式见 table-model.js —— */
+.b-tbl { margin: 16rpx 0 24rpx; border: 1rpx solid #c8d4e0; border-radius: 10rpx; overflow: hidden; background: #fff; }
+.b-row { display: flex; align-items: stretch; }
+.b-row + .b-row { border-top: 1rpx solid #e3ebf3; }
+/* 同一张表里的两个组（甲方 / 乙方，或上下两块长内容）：分隔线粗一点 */
+.b-grp + .b-grp { border-top: 3rpx solid #c8d4e0; }
+.b-cell { flex: 1 1 0%; min-width: 0; padding: 14rpx 16rpx; color: #1D2733; }
+.b-row .b-cell + .b-cell { border-left: 1rpx solid #e3ebf3; }
+/* 英文、编号先在空格处换行，放不下才从中间断 */
+.b-line { font-size: 26rpx; line-height: 1.65; word-break: normal; overflow-wrap: break-word; }
+/* 标签：窄列、浅底、字稍小；下方的英文小标再小一号，REGISTRATION 这类词才不会被拆开 */
+.b-cell.b-label { flex: 0 0 36%; background: #f3f7fb; color: #53677d; }
+.b-label .b-line { font-size: 24rpx; }
+.b-line.b-en { font-size: 21rpx; line-height: 1.5; }
+/* 含数字的片段（金额、电话、证件号）不从中间断行；
+   13–24 个字符的长编号（内地身份证、车架号、银行户口）只在占大半行的格里才不断开 */
+.b-num { white-space: nowrap; }
+.b-cell.b-wide .b-numl { white-space: nowrap; }
+.b-cell.b-blank { min-height: 54rpx; }
+
+/* 双方信息（pairs）：甲方、乙方各一张卡，组头显示身份与名称 */
+.b-tbl.b-pairs { border: 0; background: transparent; overflow: visible; }
+.b-pairs .b-grp { border: 1rpx solid #cbd7e4; border-radius: 10rpx; overflow: hidden; background: #fff; }
+.b-pairs .b-grp + .b-grp { border-top: 1rpx solid #cbd7e4; margin-top: 16rpx; }
+.b-pairs .b-row + .b-row { border-top: 1rpx solid #e6edf5; }
+.b-pairs .b-cell { padding: 13rpx 18rpx; }
+.b-pairs .b-cell.b-label { flex: 0 0 34%; background: #f5f8fc; }
+.b-pairs .b-cell.b-grouphead { flex: 1 1 100%; background: linear-gradient(180deg, #edf3fa, #e5edf6); padding: 14rpx 18rpx; }
+.b-pairs .b-grouphead .b-line { line-height: 1.45; }
+.b-gh-k { font-size: 21rpx; color: #607389; letter-spacing: 1rpx; }
+.b-gh-v { font-size: 29rpx; font-weight: 700; color: #17324D; margin-top: 2rpx; }
+
+/* 标签值表（kv） */
+.b-kv .b-cell.b-label { flex: 0 0 34%; }
+
+/* 费用表（fees / kv 中的金额）：数字醒目，大写退后 */
+.b-fee-amt { font-size: 29rpx; font-weight: 700; color: #17324D; line-height: 1.45; }
+.b-fee-words { font-size: 21rpx; color: #6b7c8e; line-height: 1.5; margin-top: 2rpx; }
+.b-fee-extra { font-size: 21rpx; color: #7b8797; line-height: 1.5; margin-top: 4rpx; }
+.b-fees .b-cell.b-label { flex: 0 0 31%; }
+
+/* 分期付款（list）：每期一张卡，期数单独一行 */
+.b-tbl.b-list { border: 0; background: transparent; overflow: visible; }
+.b-list .b-row { border: 0; }
+.b-list .b-row + .b-row { border-top: 0; }
+.b-list .b-cell { background: #fff; border: 1rpx solid #dde5ee; border-left: 6rpx solid #B58A3A; border-radius: 10rpx; padding: 16rpx 20rpx; margin-bottom: 12rpx; }
+.b-list .b-row:last-child .b-cell { margin-bottom: 0; }
+.b-phase { font-size: 22rpx; font-weight: 700; color: #9a7b16; letter-spacing: 1rpx; }
+.b-phase-body { font-size: 26rpx; line-height: 1.7; color: #1D2733; }
+.b-phase-body + .b-phase-body { margin-top: 2rpx; }
+.b-list .b-num { font-weight: 600; color: #17324D; }
+
+/* 服务费汇总（feehead）：标签 / 数字 / 大写 / 期数 */
+.b-tbl.b-feehead { border: 0; background: transparent; overflow: visible; }
+.b-feehead .b-cell.b-feehead-cell { background: linear-gradient(135deg, #fffdf6, #fbf5e6); border: 1rpx solid #e7d9b9; border-left: 6rpx solid #B58A3A; border-radius: 10rpx; padding: 18rpx 22rpx; }
+.b-fh-label { font-size: 22rpx; color: #6f7d8c; line-height: 1.5; }
+.b-fh-num { font-size: 36rpx; font-weight: 700; color: #17324D; line-height: 1.4; margin-top: 4rpx; }
+.b-fh-words { font-size: 22rpx; color: #7b8797; line-height: 1.5; }
+.b-fh-phase { display: inline-block; margin-top: 10rpx; font-size: 21rpx; color: #9a7b16; background: rgba(201,162,39,.13); border: 1rpx solid rgba(201,162,39,.28); border-radius: 999rpx; padding: 4rpx 14rpx; }
+.b-fh-extra { font-size: 22rpx; color: #7b8797; }
+
+/* 两块并列长内容（two）：上下两张卡 */
+.b-tbl.b-two { border: 0; background: transparent; overflow: visible; }
+.b-two .b-grp { background: #fff; border: 1rpx solid #d8e1ec; border-radius: 10rpx; padding: 16rpx 18rpx; }
+.b-two .b-grp + .b-grp { border-top: 1rpx solid #d8e1ec; margin-top: 12rpx; }
+.b-two .b-cell { padding: 0; }
+.b-two .b-line { font-size: 25rpx; line-height: 1.75; }
+.b-two .b-line:first-child { font-weight: 700; color: #17324D; }
+
+/* 单列 / 未知形态：整行，避免横向挤压 */
+.b-one .b-cell, .b-cols .b-cell, .b-stack .b-cell { padding: 14rpx 18rpx; }
+.b-cols .b-grp + .b-grp, .b-stack .b-grp + .b-grp { border-top: 3rpx solid #c8d4e0; }
+
+/* —— sign 块：版式 A 双方两列 —— */
+.sg-wrap { margin-top: 36rpx; }
+.sg-a { display: flex; align-items: stretch; gap: 16rpx; }
+.sg-cell { flex: 1 1 0%; border: 1rpx solid #c9d4e0; border-radius: 8rpx; padding: 18rpx 16rpx; min-width: 0; background: #fff; }
+.sg-line { font-size: 26rpx; line-height: 1.65; color: #1D2733; min-height: 42rpx; word-break: normal; overflow-wrap: break-word; }
+.sg-party { font-weight: 700; color: #17324D; }
+.sg-date { font-size: 23rpx; color: #66788b; line-height: 1.6; }
+.sg-slot { min-height: 110rpx; display: flex; align-items: center; justify-content: center; }
+.sg-slot image { max-width: 100%; }
+.sg-empty { min-height: 110rpx; }
+
+/* —— 脱敏双方信息 + 首屏预览（preview）—— */
+.paper-parties { font-size: 24rpx; line-height: 1.75; border-top: 1rpx solid var(--paper-line); border-bottom: 1rpx solid var(--paper-line); padding: 12rpx 4rpx; margin-bottom: 16rpx;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.paper-parties > view + view { margin-top: 2rpx; }
+.masked { color: #b03a3e; background: rgba(176,58,62,.05); padding: 0 8rpx; border-radius: 6rpx; }
+
+.ribbon { position: absolute; top: 28rpx; right: -16rpx; background: linear-gradient(135deg, #07c160, #0a9e50);
+  color: #fff; font-size: 22rpx; font-weight: 600; padding: 10rpx 28rpx 10rpx 24rpx; border-radius: 12rpx 0 0 12rpx;
+  font-family: -apple-system, "PingFang SC", sans-serif; box-shadow: 0 8rpx 20rpx rgba(7,193,96,.27); letter-spacing: 2rpx; z-index: 2; }
+.ribbon::after { content: ""; position: absolute; right: 0; bottom: -12rpx; border: 6rpx solid transparent; border-top-color: #065f30; border-left-color: #065f30; }
+
+/* 预览正文只占一小块，底部渐隐，登录门禁紧接其后 */
+.preview-body { position: relative; max-height: 160rpx; overflow: hidden; margin-bottom: 8rpx; }
+.preview-body::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48rpx;
+  background: linear-gradient(180deg, rgba(253,252,248,0), var(--paper)); pointer-events: none; }
+.preview-body .b-p { margin-bottom: 0; }
+
+/* 未登录的纸面按 flex 撑满一屏（高度由页面的 .scroll-inner / .paper-host 逐层传下来）：
+   信息在上，下面的「隐藏正文」占位吃掉剩余高度，登录门禁落在纸面底部 */
+.ghost { flex: 1 1 0; min-height: 0; overflow: hidden; position: relative; padding: 10rpx 4rpx 0; margin-bottom: 22rpx; }
+.ghost-bar { height: 16rpx; border-radius: 8rpx; background: #ece5d6; margin-bottom: 20rpx; }
+.ghost-bar:nth-child(6n+2) { width: 95%; }
+.ghost-bar:nth-child(6n+3) { width: 100%; }
+.ghost-bar:nth-child(6n+4) { width: 84%; }
+.ghost-bar:nth-child(6n+5) { width: 100%; }
+.ghost-bar:nth-child(6n) { width: 90%; }
+/* 上下各渐隐：接住上方渐隐的正文，再融回纸面 */
+.ghost::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40rpx;
+  background: linear-gradient(180deg, var(--paper), rgba(253,252,248,0)); pointer-events: none; }
+.ghost::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56rpx;
+  background: linear-gradient(180deg, rgba(253,252,248,0), var(--paper)); pointer-events: none; }
+
+/* 登录门禁：一行标题 + 一行说明 + 按钮，落在未登录纸面的底部，不放全文模糊层 */
+.gate { padding: 18rpx 8rpx 8rpx; text-align: center; font-family: -apple-system, "PingFang SC", sans-serif; }
+.gate-h { font-size: 30rpx; color: #2a2620; font-weight: 600; line-height: 1.4; }
+.gate-lock { margin-right: 8rpx; }
+.gate-p { font-size: 22rpx; color: #9a8f7d; line-height: 1.6; margin: 8rpx 0 20rpx; }
+.gate-btn { display: inline-flex; padding: 18rpx 48rpx; white-space: nowrap; font-size: 27rpx; }
+.safe-note { margin-top: 12rpx; font-size: 20rpx; color: #b3a892; }
+
+/* 签署区 / 签署信息 */
+.sign-zone, .sign-block { margin-top: 40rpx; border-top: 1rpx dashed #d8cfba; padding-top: 32rpx; font-family: -apple-system, "PingFang SC", sans-serif; }
+.sz-h { font-size: 25rpx; color: #6b6252; margin-bottom: 20rpx; font-weight: 600; }
+.sign-box { border: 3rpx dashed #c9bda2; border-radius: 20rpx; background: #fffdf7; min-height: 220rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #a3977f; font-size: 26rpx; }
+.sign-box.locked { border-style: dashed; border-color: #e2d9c3; background: #fbf8ef; color: #bdb29b; }
+.sign-box.locked .pen-ic { opacity: .55; }
+.pen-ic { font-size: 48rpx; }
+.sz-hint { font-size: 21rpx; color: #b3a892; margin-top: 16rpx; text-align: center; }
+.sb-line { font-size: 25rpx; color: #3d372e; line-height: 1.9; }
+.evidence { margin-top: 24rpx; background: #f9f4e3; border: 1rpx solid #e6d9b8; border-left: 6rpx solid var(--gold); border-radius: 12rpx; padding: 18rpx 22rpx; font-size: 21rpx; color: #8a7f6b; line-height: 1.8; }
+.evidence .b { color: var(--gold-deep); font-weight: 700; letter-spacing: 1rpx; }

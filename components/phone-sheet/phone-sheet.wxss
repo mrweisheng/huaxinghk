@@ -1,0 +1,33 @@
+.pf-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(15,20,25,.5);
+  z-index: 120; display: flex; align-items: flex-end; }
+.pf-panel { width: 100%; background: #fff; border-radius: 40rpx 40rpx 0 0;
+  padding: 20rpx 44rpx calc(36rpx + env(safe-area-inset-bottom)); animation: pfUp .28s cubic-bezier(.2,.8,.3,1); }
+@keyframes pfUp { from { transform: translateY(100%); } to { transform: none; } }
+.pf-handle { width: 72rpx; height: 8rpx; border-radius: 999rpx; background: #e3e5e8; margin: 0 auto 28rpx; }
+
+.pf-icon { width: 96rpx; height: 96rpx; margin: 6rpx auto 0; border-radius: 28rpx;
+  background: rgba(7,193,96,.1); display: flex; align-items: center; justify-content: center; }
+.pf-icon-phone { position: relative; width: 34rpx; height: 56rpx; border: 4rpx solid var(--wx); border-radius: 9rpx; }
+.pf-icon-phone::after { content: ""; position: absolute; left: 50%; bottom: 5rpx; width: 6rpx; height: 6rpx;
+  border-radius: 50%; background: var(--wx); transform: translateX(-50%); }
+
+.pf-title { font-size: 36rpx; font-weight: 800; text-align: center; margin-top: 22rpx; }
+.pf-sub { font-size: 23rpx; color: #8a9099; text-align: center; margin-top: 12rpx; line-height: 1.65; padding: 0 16rpx; }
+
+.pf-privacy { display: flex; align-items: center; gap: 16rpx; margin-top: 24rpx; padding: 18rpx 22rpx;
+  background: #fff8e8; border: 1rpx solid #ffe3a8; border-radius: 18rpx; }
+.pf-privacy-t { flex: 1; font-size: 21rpx; color: #8a6412; line-height: 1.5; }
+.pf-lnk { color: #c07a00; }
+.pf-privacy-b { flex: none; font-size: 22rpx; font-weight: 600; color: #fff; background: #f0a020;
+  padding: 10rpx 24rpx; border-radius: 999rpx; }
+
+.pf-btn { width: 100%; margin-top: 30rpx; padding: 25rpx 0; }
+.pf-deny { margin-top: 18rpx; color: #666; }
+.pf-note { text-align: center; font-size: 20rpx; color: #b5b5b5; margin-top: 24rpx; line-height: 1.6; }
+
+/* 方式 B：手动输入 */
+.pf-manual-link { text-align: center; font-size: 23rpx; color: #666; margin-top: 22rpx; padding: 6rpx; }
+.pf-form-hint { font-size: 22rpx; color: #8a9099; text-align: center; margin-top: 26rpx; line-height: 1.6; padding: 0 16rpx; }
+.pf-input { height: 92rpx; margin-top: 22rpx; background: #f7f8fa; border: 1rpx solid #eef0f2; border-radius: 20rpx;
+  padding: 0 24rpx; font-size: 30rpx; color: #1a1a1a; text-align: center; letter-spacing: 1rpx; }
+.pf-ph { color: #c2c7cd; font-size: 25rpx; letter-spacing: 0; }

@@ -1,0 +1,35 @@
+<view class="ls-mask {{show ? 'on' : ''}}" wx:if="{{show}}" bindtap="onClose">
+  <view class="ls-panel" catchtap="noop">
+    <view class="ls-handle"></view>
+
+    <!-- 品牌信息：用产品标识代替用户头像，登录阶段不展示/收集个人资料 -->
+    <view class="ls-brand">
+      <view class="ls-logo">華</view>
+      <view class="ls-brand-t">
+        <view class="ls-brand-n">華星合同簽</view>
+        <view class="ls-brand-s">公司內部使用 · 僅限客戶查閱</view>
+      </view>
+    </view>
+
+    <view class="ls-title">WeChat 登入</view>
+    <view class="ls-reason">{{reason}}</view>
+
+    <view class="ls-points">
+      <view class="ls-point"><view class="ls-dot"></view>查閱公司發送給您的合約</view>
+      <view class="ls-point"><view class="ls-dot"></view>網上手寫簽名確認</view>
+      <view class="ls-point"><view class="ls-dot"></view>隨時可在列表頁登出</view>
+    </view>
+
+    <button class="btn-wx ls-btn {{busy ? 'busy' : ''}}" hover-class="hover-dim" bindtap="onLogin" disabled="{{busy}}">
+      {{busy ? '登入中…' : 'WeChat 登入'}}
+    </button>
+    <button class="btn-line ls-btn ls-deny" hover-class="hover-dim" bindtap="onClose" disabled="{{busy}}">暫不登入</button>
+    <view class="ls-sample" wx:if="{{sampleId}}" bindtap="onSample">查看示例合約 ›</view>
+
+    <view class="ls-internal">僅面向華星公司及其已有客戶，不對外開放登記</view>
+    <view class="ls-legal">
+      登入即代表同意<text class="ls-lnk" catchtap="openAgreement">《用戶協議》</text>與<text class="ls-lnk" catchtap="openPrivacy">《私隱保護指引》</text>
+    </view>
+    <view class="ls-safe">🛡 登入僅取得 WeChat 身份識別碼，不讀取頭像、暱稱和手機號碼</view>
+  </view>
+</view>

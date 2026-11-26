@@ -1,0 +1,97 @@
+<view class="page">
+  <navigation-bar title="合約管理台" background="#16233f" color="#ffffff" back="{{false}}">
+  </navigation-bar>
+
+  <scroll-view class="body" scroll-y>
+    <view class="list-head adm">
+      <view class="lh-row">
+        <view class="lh-avatar lh-user">
+          <image wx:if="{{session.avatarUrl}}" src="{{session.avatarUrl}}" mode="aspectFill"></image>
+          <text wx:else>{{session.nickname ? session.nickname[0] : '管'}}</text>
+        </view>
+        <view class="lh-info">
+          <view class="lh-hi">{{session.nickname || '管理員'}}<text class="adm-badge">{{roleLabel}}</text></view>
+          <view class="lh-sub">全部合約 · 轉發置頂 · 簽署跟進</view>
+        </view>
+        <view class="lh-logout" bindtap="onLogout">登出</view>
+      </view>
+      <view class="lh-stats">
+        <view class="lh-stat"><view>{{stats.all}}</view><view>全部合約</view></view>
+        <view class="lh-stat"><view>{{stats.signed}}</view><view>已簽署</view></view>
+        <view class="lh-stat"><view>{{stats.pending}}</view><view>待簽署</view></view>
+        <view class="lh-stat"><view>{{stats.pinned}}</view><view>已置頂</view></view>
+      </view>
+    </view>
+
+    <view class="list-body">
+      <!-- 服务端未实现的辅助功能，明确标识为本地演示数据 -->
+      <view class="adm-demo">⚠ 置頂、轉發統計為本地模擬資料，伺服器暫未提供此功能</view>
+      <view class="adm-search">
+        <view class="ic">🔍</view>
+        <input placeholder="搜索合約 / 客戶 / 編號" value="{{query}}" bindinput="onQuery" confirm-type="search" />
+      </view>
+
+      <view class="chips">
+        <view class="chip {{filter === 'all' ? 'active blue' : ''}}" data-f="all" bindtap="setFilter">全部<text class="cnt">{{stats.all}}</text></view>
+        <view class="chip {{filter === 'pending' ? 'active blue' : ''}}" data-f="pending" bindtap="setFilter">待簽<text class="cnt">{{stats.pending}}</text></view>
+        <view class="chip {{filter === 'signed' ? 'active blue' : ''}}" data-f="signed" bindtap="setFilter">已簽<text class="cnt">{{stats.signed}}</text></view>
+        <view class="chip {{filter === 'pinned' ? 'active blue' : ''}}" data-f="pinned" bindtap="setFilter">置頂<text class="cnt">{{stats.pinned}}</text></view>
+      </view>
+
+      <view class="adm-tools">
+        <view class="lbl">共 {{items.length}} 份</view>
+        <picker class="adm-sort" mode="selector" range="{{types}}" value="{{typeIndex}}" bindchange="onType">
+          <view>{{types[typeIndex]}} ▾</view>
+        </picker>
+        <picker class="adm-sort" mode="selector" range="{{sorts}}" value="{{sortIndex}}" bindchange="onSort">
+          <view>⇅ {{sorts[sortIndex]}}</view>
+        </picker>
+      </view>
+      <!-- 命中数超过单次返回上限（200）：此时搜索 / 类型筛选改走服务端参数 -->
+      <view class="adm-hint" wx:if="{{totalHint}}">{{totalHint}}</view>
+
+      <!-- 加载失败：留在本页重试，不跳转 -->
+      <view class="load-error" wx:if="{{error}}">
+        <view class="le-txt">合約列表載入失敗：{{error}}</view>
+        <view class="le-btns"><button class="btn-line" hover-class="hover-dim" bindtap="retry">重試</button></view>
+      </view>
+
+      <block wx:if="{{loaded}}">
+        <view wx:for="{{items}}" wx:key="id"
+          class="contract-card {{item.signed ? 'signed' : 'pending'}} {{item.pinned ? 'pinned' : ''}} fade-in"
+          data-id="{{item.id}}" bindtap="openContract" hover-class="hover-dim">
+          <view class="cc-top">
+            <view class="cc-title">{{item.title}}</view>
+            <view class="cc-pin" wx:if="{{item.pinned}}">★ 置頂</view>
+            <view class="cc-status {{item.signed ? 's' : 'p'}}">{{item.signed ? '✓ 已簽' : '待簽'}}</view>
+          </view>
+          <view class="cc-meta">編號 <text class="b">{{item.no}}</text><block wx:if="{{item.amount}}"> · 金額 <text class="b">{{item.amount}}</text></block></view>
+          <view class="cc-cust">
+            <view class="mini-avatar" style="background: {{item.color}}">{{item.nick[0]}}</view>
+            <text class="b">{{item.partyB}}</text>
+            <text class="cc-fwd" wx:if="{{item.fwdCount}}">↗ 轉發 {{item.fwdCount}}</text>
+          </view>
+          <view class="cc-bottom">
+            <block wx:if="{{item.signed}}">
+              <image wx:if="{{item.sigPath}}" class="cc-sig" src="{{item.sigPath}}" mode="aspectFit"></image>
+              <view wx:else class="cc-sigtext">{{item.sigText}}</view>
+              <view class="cc-time">{{item.timeText}}</view>
+            </block>
+            <view wx:else class="cc-time">待客戶簽署</view>
+            <view class="cc-pinbtn {{item.pinned ? 'on' : ''}}" data-id="{{item.id}}" catchtap="onTogglePin">{{item.pinned ? '取消置頂' : '置頂'}}</view>
+            <button class="cc-share" open-type="share" data-id="{{item.id}}" catchtap="onShareTap">↗ 轉發</button>
+          </view>
+        </view>
+
+        <view class="empty" wx:if="{{!items.length}}">
+          <view class="e-ic">🗂</view>
+          <view>{{query ? '沒有找到匹配的合約' : '該篩選條件下暫無合約'}}</view>
+        </view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <!-- 转发卡片图的离屏画布（见 admin.js 的 shareCard） -->
+  <share-canvas id="shareCanvas" />
+  <dev-reset />
+</view>

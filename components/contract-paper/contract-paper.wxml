@@ -36,8 +36,10 @@
   <view class="sg-wrap" wx:if="{{m}}">
     <view class="sg-a">
       <view class="sg-cell" wx:for="{{m.cells}}" wx:key="index">
-        <view class="sg-line sg-party">{{item.party}}</view>
-        <view class="sg-line" wx:if="{{item.label}}">{{item.label}}</view>
+        <view class="sg-head">
+          <view class="sg-line sg-party">{{item.party}}</view>
+          <view class="sg-line" wx:if="{{item.label}}">{{item.label}}</view>
+        </view>
         <view class="sg-sigline"></view>
         <view class="sg-slot sg-slot-sig">
           <image wx:if="{{item.sigImg}}" src="{{item.sigImg}}" mode="aspectFit" />

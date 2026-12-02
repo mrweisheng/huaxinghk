@@ -102,6 +102,9 @@
 .sg-cell { flex: 1 1 0%; border: 1rpx solid #c9d4e0; border-radius: 8rpx; padding: 18rpx 16rpx; min-width: 0; background: #fff; display: flex; flex-direction: column; }
 .sg-line { font-size: 26rpx; line-height: 1.65; color: #1D2733; min-height: 42rpx; word-break: normal; overflow-wrap: break-word; }
 .sg-party { font-weight: 700; color: #17324D; }
+/* 抬头+标签固定最小高度：公司格抬头折两行、客户格一行，不锁高度则两侧签名线错位
+   （按最长抬头 2 行 + 标签 1 行 ≈ 3×43rpx 定） */
+.sg-head { min-height: 132rpx; }
 .sg-sigline { height: 0; border-bottom: 2rpx solid #3c4a59; margin: 8rpx 2rpx 10rpx; }
 .sg-date { margin-top: auto; padding-top: 12rpx; font-size: 23rpx; color: #66788b; line-height: 1.6; }
 .sg-slot { display: flex; align-items: center; justify-content: center; }

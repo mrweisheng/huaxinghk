@@ -95,16 +95,19 @@
 .b-one .b-cell, .b-cols .b-cell, .b-stack .b-cell { padding: 14rpx 18rpx; }
 .b-cols .b-grp + .b-grp, .b-stack .b-grp + .b-grp { border-top: 3rpx solid #c8d4e0; }
 
-/* —— sign 块：版式 A 双方两列 —— */
+/* —— sign 块：版式 A 双方两列（2026-12-02 重构：JS 构造对称卡，
+     签名线=CSS 一条不折行，图位固定高度没图也占位，日期底部对齐）—— */
 .sg-wrap { margin-top: 36rpx; }
 .sg-a { display: flex; align-items: stretch; gap: 16rpx; }
-.sg-cell { flex: 1 1 0%; border: 1rpx solid #c9d4e0; border-radius: 8rpx; padding: 18rpx 16rpx; min-width: 0; background: #fff; }
+.sg-cell { flex: 1 1 0%; border: 1rpx solid #c9d4e0; border-radius: 8rpx; padding: 18rpx 16rpx; min-width: 0; background: #fff; display: flex; flex-direction: column; }
 .sg-line { font-size: 26rpx; line-height: 1.65; color: #1D2733; min-height: 42rpx; word-break: normal; overflow-wrap: break-word; }
 .sg-party { font-weight: 700; color: #17324D; }
-.sg-date { font-size: 23rpx; color: #66788b; line-height: 1.6; }
-.sg-slot { min-height: 110rpx; display: flex; align-items: center; justify-content: center; }
-.sg-slot image { max-width: 100%; }
-.sg-empty { min-height: 110rpx; }
+.sg-sigline { height: 0; border-bottom: 2rpx solid #3c4a59; margin: 8rpx 2rpx 10rpx; }
+.sg-date { margin-top: auto; padding-top: 12rpx; font-size: 23rpx; color: #66788b; line-height: 1.6; }
+.sg-slot { display: flex; align-items: center; justify-content: center; }
+.sg-slot image { width: 100%; height: 100%; }
+.sg-slot-sig { height: 220rpx; }
+.sg-slot-seal { height: 330rpx; }
 
 /* —— 脱敏双方信息 + 首屏预览（preview）—— */
 .paper-parties { font-size: 24rpx; line-height: 1.75; border-top: 1rpx solid var(--paper-line); border-bottom: 1rpx solid var(--paper-line); padding: 12rpx 4rpx; margin-bottom: 16rpx;

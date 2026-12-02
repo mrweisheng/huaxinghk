@@ -3,7 +3,8 @@
 //   kind = meta/title/subtitle/h/p/table/sign，顺序与 docx 完全一致，照块渲染。
 //   sign 块恒为最后：双方各一张竖排卡（公司侧=含「华星」的格）；高才移民原表是四列两行，
 //   这里按「甲方 | 乙方」两列重组，避免手机上四列并排挤压。
-//   stamped=true 才叠公司印信图；空段即图片位；客户签名图叠客户格（签名线下方）。
+//   卡内不照抄 docx 行，主动构造对称序列：抬头/标签/CSS 签名线/签名图位/[公司印章+章图位]/日期，
+//   图位固定高度、日期底部对齐（2026-12-02，修折行与两侧错位）；stamped=true 才叠公司印信图。
 // 印信图用 ?key= 直连（<image> 带不了鉴权头）；客户签名图由 api 层经 me 接口取成本地
 // 临时文件路径后给到 signed.sigPath（带 ?key= 的对外地址取不到示例合同的签名）。
 const config = require('../../utils/config')
@@ -14,79 +15,59 @@ const { paperTitle, paperSub, paperMeta, previewText } = require('./paper-model'
 const SEAL_URL = `${config.BASE_URL}/api/open/company-seal.png?key=${config.OPEN_API_KEY}`
 const SIGN_URL = `${config.BASE_URL}/api/open/company-sign.png?key=${config.OPEN_API_KEY}`
 
-function firstEmptyAfter(lines, idx) {
-  if (idx < 0) return -1
-  for (let i = idx + 1; i < lines.length; i++) {
-    if (!String(lines[i]).trim()) return i
-  }
-  return -1
+// sign 块 → 渲染模型（2026-12-02 重构：不再逐行照抄 docx 文本，主动构造对称卡）。
+// 之前逐行渲染有四个别扭：41 个下划线签名线在窄卡折成两条、两格抬头长短不同导致
+// 签名线/日期高低不齐、客户格的印章占位空段没图可填塌成一行、签名回传补的等高空段
+// 再推一把。现在两卡统一序列：抬头 / 标签 / CSS 签名线（一条，永不折行）/ 签名图位 /
+// 〔公司印章 + 章图位〕/ 日期；图位固定高度（没图也占位，客户未签/取消电子签章同样占位），
+// 日期 margin-top:auto 底部对齐——日期永远同线。docx 行里除抬头/标签/日期外的
+// 下划线行与空段（含签名回传补的）全部丢弃。
+function cellModel(text, opts) {
+  const ls = String(text || '').split('\n').map(s => s.trim())
+  const take = test => { const i = ls.findIndex(test); return i < 0 ? '' : ls.splice(i, 1)[0] }
+  const party = take(s => s)
+  const label = take(s => s.indexOf('签署') >= 0 || s.indexOf('簽署') >= 0)
+  const sealLabel = take(s => s.indexOf('公司印章') >= 0)
+  const date = take(s => s.indexOf('日期') >= 0)
+  const sigImg = opts.isCompany
+    ? (opts.stamped && opts.showImgs ? SIGN_URL : '')
+    : (opts.showImgs && opts.sigUrl ? opts.sigUrl : '')
+  const sealImg = opts.isCompany && opts.stamped && opts.showImgs ? SEAL_URL : ''
+  return { party, label, date, isCompany: opts.isCompany,
+           sealLabel: sealLabel || '公司印章：', sigImg, sealImg }
 }
 
-// sign 块 → 渲染模型。图片宽度按文档实测尺寸换算（px×2=rpx）：
-// 公司签字 154px、公司公章 125px、客户签名 163px（双方两列卡）；
-// 高才移民重组成两列后每格更窄，图片按 110/95/120px 收窄，再由 max-width 兜底
 function buildSign(b, signed, mode) {
   if (!b) return null
   const rows = b.rows || []
   const stamped = !!b.stamped
   const showImgs = mode !== 'preview'
   const sigUrl = (signed && signed.sigPath) || ''
+  const mk = (text, isCompany) => cellModel(text, { isCompany, stamped, showImgs, sigUrl })
 
   // 高才移民：原表是「甲方签字｜签名线｜乙方｜公司名」四列两行。
-  // 手机上四列会挤成一条条，这里按左右两组重组成两张卡，复用版式 A 的渲染。
+  // 手机上四列会挤成一条条，这里按左右两组重组成两张卡，复用同一卡模型。
   if (rows.length >= 2 && (rows[0] || []).length >= 4) {
-    const r0 = rows[0]
+    const r0 = rows[0] || []
     const r1 = rows[1] || []
-    const pairs = [[0, 1], [2, 3]]
-    const cells = pairs.map(pair => {
+    const cells = [[0, 1], [2, 3]].map(pair => {
       const label = String(r0[pair[0]] == null ? '' : r0[pair[0]])
       const value = String(r0[pair[1]] == null ? '' : r0[pair[1]])
       const isCompany = (label + value).indexOf('华星') >= 0
-      // 签名线（一串下划线）不显示文字，改用图片位；公司名、日期照原样保留
+      // 签名线（一串下划线）不进文本，统一由 CSS 签名线呈现
       const head = /^_{2,}$/.test(value.trim()) ? label : label + value
-      const lines = [{ text: head, cls: 'sg-party', empty: false, img: '', imgW: 0 }]
-      if (isCompany) {
-        if (showImgs && stamped) {
-          lines.push({ text: '', empty: false, img: SIGN_URL, imgW: 220 })
-          lines.push({ text: '', empty: false, img: SEAL_URL, imgW: 190 })
-        } else {
-          lines.push({ text: '', empty: true, img: '', imgW: 0 })
-        }
-      } else if (showImgs && sigUrl) {
-        lines.push({ text: '', empty: false, img: sigUrl, imgW: 240 })
-      } else {
-        lines.push({ text: '', empty: true, img: '', imgW: 0 })
-      }
-      lines.push({
-        text: String(r1[pair[0]] == null ? '' : r1[pair[0]]) + String(r1[pair[1]] == null ? '' : r1[pair[1]]),
-        cls: 'sg-date', empty: false, img: '', imgW: 0
-      })
-      return { lines, isCompany }
+      const m = mk(head, isCompany)
+      // 日期行在表的第二行：左右两半拼回一句
+      m.date = String(r1[pair[0]] == null ? '' : r1[pair[0]]) +
+               String(r1[pair[1]] == null ? '' : r1[pair[1]])
+      return m
     })
-    return { layout: 'A', cells, stamped, showImgs }
+    return { layout: 'A', cells }
   }
 
-  // 版式 A：一行的两格，格内多行文本，空行=图片位
-  const cells = (rows[0] || []).map(text => {
-    const lines = String(text).split('\n')
-    const isCompany = String(text).indexOf('华星') >= 0
-    const lineIdx = lines.findIndex(l => /_{2,}/.test(l))
-    const sealIdx = lines.findIndex(l => l.indexOf('公司印章') >= 0)
-    const sigSlot = firstEmptyAfter(lines, lineIdx)
-    const sealSlot = firstEmptyAfter(lines, sealIdx)
-    const rendered = lines.map((l, i) => {
-      let img = ''
-      let imgW = 0
-      if (showImgs && i === sigSlot) {
-        if (isCompany && stamped) { img = SIGN_URL; imgW = 308 }
-        else if (!isCompany && sigUrl) { img = sigUrl; imgW = 326 }
-      }
-      if (showImgs && i === sealSlot && isCompany && stamped) { img = SEAL_URL; imgW = 250 }
-      return { text: l, cls: '', empty: !String(l).trim(), img, imgW }
-    })
-    return { lines: rendered, isCompany }
-  })
-  return { layout: 'A', cells, stamped, showImgs }
+  // 版式 A（车/过户/新办）：一行两格
+  const cells = (rows[0] || []).map(text => mk(text, String(text).indexOf('华星') >= 0))
+  return { layout: 'A', cells }
 }
 
 Component({

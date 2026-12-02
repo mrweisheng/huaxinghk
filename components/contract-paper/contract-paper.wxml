@@ -30,18 +30,25 @@
   </block>
 </template>
 
-<!-- sign 块：双方各一张竖排卡（高才移民的四列两行也在 JS 里重组成两列） -->
+<!-- sign 块：双方各一张竖排卡，卡内为 JS 构造的对称序列（抬头/标签/签名线/签名图位/[公司印章+章图位]/日期），
+     图位固定高度没图也占位，日期 margin-top:auto 底部对齐（高才移民的四列两行也在 JS 里重组成两列） -->
 <template name="signblock">
   <view class="sg-wrap" wx:if="{{m}}">
     <view class="sg-a">
       <view class="sg-cell" wx:for="{{m.cells}}" wx:key="index">
-        <block wx:for="{{item.lines}}" wx:for-item="ln" wx:key="index">
-          <view wx:if="{{ln.img}}" class="sg-slot">
-            <image src="{{ln.img}}" mode="widthFix" style="width: {{ln.imgW}}rpx;" />
+        <view class="sg-line sg-party">{{item.party}}</view>
+        <view class="sg-line" wx:if="{{item.label}}">{{item.label}}</view>
+        <view class="sg-sigline"></view>
+        <view class="sg-slot sg-slot-sig">
+          <image wx:if="{{item.sigImg}}" src="{{item.sigImg}}" mode="aspectFit" />
+        </view>
+        <block wx:if="{{item.isCompany}}">
+          <view class="sg-line">{{item.sealLabel}}</view>
+          <view class="sg-slot sg-slot-seal">
+            <image wx:if="{{item.sealImg}}" src="{{item.sealImg}}" mode="aspectFit" />
           </view>
-          <view wx:elif="{{ln.empty}}" class="sg-slot sg-empty"></view>
-          <view wx:else class="sg-line {{ln.cls || ''}}">{{ln.text}}</view>
         </block>
+        <view class="sg-date">{{item.date}}</view>
       </view>
     </view>
   </view>

@@ -250,6 +250,10 @@ Page({
           this._last = this._last || {}
           this._last.doc_status = r.data.doc_status
         }
+        // 清掉該槽位的兩層緩存（頁面級 _paths + api 層 docFileCache）：
+        // 不清會一直顯示舊圖，客戶以為替換沒成功
+        api.invalidateDocFile(this.data.no, itemId, idx)
+        delete this._paths[itemId + '_' + idx]
         this.replaceItem(r.data && r.data.item)
         wx.showToast({ title: '已重新上傳，等待核驗', icon: 'none' })
       }

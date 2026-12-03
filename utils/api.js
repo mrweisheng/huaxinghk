@@ -720,6 +720,11 @@ function submitMaterials(no) {
 }
 // 资料图片临时路径。未取到（无权 / 网络）不缓存，页面下次刷新会重试
 const docFileCache = {}
+// 圖級替換後失效單張縮略圖緩存（2026-12-03）：同 no/item/idx 需重新下載新圖
+function invalidateDocFile(no, itemId, idx) {
+  delete docFileCache[`${no}/${itemId}/${idx}`]
+}
+
 function fetchMaterialFile(no, itemId, idx) {
   const key = `${no}/${itemId}/${idx}`
   if (docFileCache[key]) return docFileCache[key]
@@ -801,6 +806,7 @@ module.exports = {
   deleteMaterialFile: withAuth(deleteMaterialFile),
   submitMaterials: withAuth(submitMaterials),
   fetchMaterialFile,
+  invalidateDocFile,
   togglePin: withAuth(togglePin),
   remind: withAuth(remind),
   logForward: withAuth(logForward)

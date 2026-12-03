@@ -66,31 +66,50 @@
       <block wx:if="{{loaded}}">
         <block wx:for="{{items}}" wx:key="id">
           <view wx:if="{{filter === 'all' || (filter === 'signed') === item.signed}}"
-            class="contract-card {{item.signed ? 'signed' : 'pending'}} fade-in"
+            class="cc2 fade-in" style="--band:{{item.band}}"
             data-id="{{item.id}}" bindtap="openContract" hover-class="hover-dim">
-            <view class="cc-top">
-              <view class="cc-title">{{item.title}}</view>
+            <view class="cc2-top">
+              <view class="cc2-ic">{{item.ic}}</view>
+              <view class="cc2-hg">
+                <view class="cc2-title">{{item.title}}</view>
+                <view class="cc2-client" wx:if="{{item.client}}">客戶：{{item.client}}</view>
+                <view class="cc2-client dim" wx:elif="{{item.sample}}">示例合約 · 可體驗流程</view>
+              </view>
               <view class="cc-sample" wx:if="{{item.sample}}">示例</view>
               <view class="cc-status {{item.signed ? 's' : 'p'}}">{{item.signed ? '✓ 已簽署' : '待簽署'}}</view>
             </view>
-            <view class="cc-meta">編號 <text class="b">{{item.no}}</text><block wx:if="{{item.amount}}"> · 金額 <text class="b">{{item.amount}}</text></block></view>
-            <view class="cc-doc" wx:if="{{item.signed && item.docStatus && !item.sample}}"
-                  data-id="{{item.id}}" catchtap="goMaterials" hover-class="hover-dim">
-              <text class="cc-doc-k">辦理資料</text>
-              <text class="cc-doc-st s-{{item.docStatus}}">{{item.docText}}</text>
-              <text class="cc-doc-go">查看 ›</text>
+
+            <view class="cc2-sig" wx:if="{{item.signed && (item.sigPath || item.sigText)}}">
+              <image wx:if="{{item.sigPath}}" class="cc2-sigimg" src="{{item.sigPath}}" mode="aspectFit"></image>
+              <view wx:else class="cc2-sigtext">{{item.sigText}}</view>
+              <view class="cc2-sigcap">已於 {{item.timeText}} 簽署</view>
             </view>
-            <view class="cc-bottom">
-              <block wx:if="{{item.signed}}">
-                <image wx:if="{{item.sigPath}}" class="cc-sig" src="{{item.sigPath}}" mode="aspectFit"></image>
-                <view wx:else class="cc-sigtext">{{item.sigText}}</view>
-                <view class="cc-time">{{item.timeText}}</view>
-              </block>
-              <block wx:else>
-                <view class="cc-time">簽訂日期 {{item.date}}</view>
-                <view class="cc-cta" data-id="{{item.id}}" catchtap="goSign">{{item.sample && guest ? '查看示例' : (guest ? '登入查看詳情' : '去簽署')}}</view>
-              </block>
-              <view class="cc-arrow">›</view>
+
+            <view class="cc2-mid">
+              <view class="cc2-amtblk" wx:if="{{item.amount}}">
+                <view class="cc2-amtlab">合約金額</view>
+                <view class="cc2-amt">{{item.amount}}</view>
+              </view>
+              <view class="cc2-docside" wx:if="{{item.signed && !item.sample && item.docStatus}}">
+                <view class="cc2-pill dp-{{item.docStatus}}">{{item.docText}}{{item.docTotal ? ' ' + item.docDone + '/' + item.docTotal : ''}}</view>
+                <view class="cc2-dots" wx:if="{{item.docTotal}}">
+                  <view wx:for="{{item.docTotal}}" wx:for-item="d" wx:for-index="di" wx:key="*this"
+                        class="cc2-dot {{di < item.docDone ? 'on' : ''}} {{item.docStatus === 'correction' && di === 0 ? 'warn' : ''}}"></view>
+                </view>
+              </view>
+            </view>
+
+            <view class="cc2-foot">
+              <text class="cc2-no">NO.{{item.no}}</text>
+              <text class="cc2-date" wx:if="{{item.signed}}">{{item.timeText}} 簽署</text>
+              <text class="cc2-date" wx:elif="{{item.date}}">簽訂 {{item.date}}</text>
+              <view class="cc2-cta {{item.signed ? 'ghost' : 'primary'}}"
+                    wx:if="{{!item.signed}}" data-id="{{item.id}}" catchtap="goSign">
+                {{item.sample && guest ? '查看示例' : (guest ? '登入查看' : '去簽署 ›')}}
+              </view>
+              <view class="cc2-cta ghost" wx:elif="{{!item.sample && item.docStatus}}"
+                    data-id="{{item.id}}" catchtap="goMaterials">辦理資料 ›</view>
+              <view class="cc2-arrow">›</view>
             </view>
           </view>
         </block>

@@ -21,3 +21,48 @@
 .cc-doc-st.s-correction { color: var(--seal, #d0342c); }
 .cc-doc-st.s-done { color: var(--wx, #07c160); }
 .cc-doc-go { margin-left: auto; font-size: 21rpx; color: #999; }
+
+/* ===== 合約卡視覺重設計（2026-12-03）：色帶+圖標芯片+金額重心+進度點+單一主CTA ===== */
+.cc2 { position: relative; background: #fff; border-radius: 16rpx; padding: 20rpx 22rpx 16rpx;
+       margin-bottom: 18rpx; box-shadow: 0 6rpx 24rpx rgba(20,40,30,.06); overflow: hidden; }
+.cc2::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8rpx; background: var(--band, #8a94a3); }
+.cc2-top { display: flex; align-items: center; gap: 14rpx; padding-left: 6rpx; }
+.cc2-ic { width: 68rpx; height: 68rpx; border-radius: 16rpx; background: rgba(255,255,255,.9);
+          border: 1rpx solid var(--line, #e8ecf1); display: flex; align-items: center;
+          justify-content: center; font-size: 34rpx; flex: none; }
+.cc2-hg { flex: 1; min-width: 0; }
+.cc2-title { font-size: 29rpx; font-weight: 700; color: #1a1f24; line-height: 1.35; }
+.cc2-client { font-size: 22rpx; color: #6b7684; margin-top: 4rpx; overflow: hidden;
+              text-overflow: ellipsis; white-space: nowrap; }
+.cc2-client.dim { color: #9aa4b0; }
+.cc2-sig { display: flex; align-items: center; gap: 16rpx; margin: 14rpx 6rpx 0; }
+.cc2-sigimg { height: 64rpx; width: 180rpx; padding: 0 12rpx; border-bottom: 3rpx solid #d8dee6; }
+.cc2-sigtext { font-family: "Kaiti TC", "STKaiti", serif; font-size: 36rpx; color: #33415c;
+               border-bottom: 3rpx solid #d8dee6; padding: 0 10rpx; transform: rotate(-2deg); }
+.cc2-sigcap { font-size: 21rpx; color: #6b7684; }
+.cc2-mid { display: flex; align-items: flex-end; gap: 12rpx; margin: 16rpx 6rpx 0; }
+.cc2-amtlab { font-size: 20rpx; color: #6b7684; margin-bottom: 3rpx; }
+.cc2-amt { font-size: 38rpx; font-weight: 800; color: #1a1f24; font-variant-numeric: tabular-nums; }
+.cc2-docside { margin-left: auto; text-align: right; }
+.cc2-pill { display: inline-flex; align-items: center; font-size: 21rpx; font-weight: 700;
+            border-radius: 999rpx; padding: 7rpx 16rpx; }
+.dp-none { color: #8a94a3; background: #eef1f5; }
+.dp-draft { color: #d48806; background: #fdf3e0; }
+.dp-reviewing { color: #2f7fd6; background: #e8f1fb; }
+.dp-correction { color: #d0342c; background: #fdeeec; }
+.dp-done { color: #0a9e50; background: #e7f6ee; }
+.cc2-dots { display: flex; gap: 6rpx; justify-content: flex-end; margin-top: 9rpx; }
+.cc2-dot { width: 26rpx; height: 8rpx; border-radius: 4rpx; background: #e2e7ee; }
+.cc2-dot.on { background: #2f7fd6; }
+.cc2-dot.on:last-child { background: #0a9e50; }
+.cc2-dot.warn { background: #d0342c; }
+.cc2-foot { display: flex; align-items: center; gap: 10rpx; margin-top: 16rpx;
+            padding-top: 14rpx; border-top: 1rpx dashed #e8ecf1; padding-left: 6rpx; }
+.cc2-no { font-size: 20rpx; color: #9aa4b0; font-family: ui-monospace, monospace; }
+.cc2-date { font-size: 21rpx; color: #6b7684; margin-left: auto; }
+.cc2-cta { border: 0; border-radius: 999rpx; font-size: 25rpx; font-weight: 700;
+           padding: 16rpx 30rpx; margin-left: 10rpx; }
+.cc2-cta.primary { background: linear-gradient(140deg, #f5a623, #ed8f06); color: #fff;
+                   box-shadow: 0 8rpx 22rpx rgba(237,143,6,.32); }
+.cc2-cta.ghost { background: #eef1f5; color: #47535f; }
+.cc2-arrow { color: #b9c0c7; font-size: 30rpx; }

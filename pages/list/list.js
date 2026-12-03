@@ -10,6 +10,17 @@ const DOC_TEXT = {
   none: '待提交', draft: '待完善', reviewing: '審核中', correction: '需補正', done: '已齊全'
 }
 
+// 業務識別（2026-12-03 卡片視覺重設計）：圖標 + 色帶按業務類型編碼
+const BIZ = {
+  car: { ic: '🚗', band: '#0e9f6e' },
+  car_buy: { ic: '🚙', band: '#0f766e' },
+  transfer_gx: { ic: '🔄', band: '#2f7fd6' },
+  transfer_ns: { ic: '🔄', band: '#2f7fd6' },
+  new_port: { ic: '🛂', band: '#8b5cf6' },
+  immigration: { ic: '🎓', band: '#d97706' },
+}
+const BIZ_SAMPLE = { ic: '📄', band: '#8a94a3' }
+
 Page({
   data: {
     guest: false,
@@ -39,22 +50,31 @@ Page({
   },
 
   toItems(items) {
-    return items.map(it => ({
-      id: it.contract.id,
-      title: it.contract.title,
-      no: it.contract.no,
-      amount: it.contract.amount,
-      date: it.contract.date,
+    return items.map(it => {
+      // 業務識別（2026-12-03 卡片視覺重設計）：圖標+色帶按業務類型編碼
+      const c = it.contract
+      const biz = c.sample ? BIZ_SAMPLE : (BIZ[c.type] || BIZ_SAMPLE)
+      return {
+      id: c.id,
+      title: c.title,
+      no: c.no,
+      amount: c.amount,
+      client: c.partyB || '',
+      band: biz.band, ic: biz.ic,
+      docTotal: c.docTotal || 0,
+      docDone: c.docDone || 0,
+      date: c.date,
       // 示例合同：游客看的是本地样例（只读）；登录用户的是服务端下发的本人示例（可签）
-      sample: !!it.contract.sample,
+      sample: !!c.sample,
       signed: !!it.signed,
       pinned: !!it.pinned,
-      docStatus: it.contract.docStatus || '',
-      docText: DOC_TEXT[it.contract.docStatus] || '',
+      docStatus: c.docStatus || '',
+      docText: DOC_TEXT[c.docStatus] || '',
       sigPath: it.signed ? it.signed.sigPath : '',
       sigText: it.signed ? it.signed.sigText : '',
       timeText: it.signed ? util.fmtShort(it.signed.time) : ''
-    }))
+      }
+    })
   },
 
   // 游客：写死的示例合同，可滑动浏览，无需登录

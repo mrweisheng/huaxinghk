@@ -275,16 +275,19 @@ const TYPE_OPTIONS = [
 // 列表项（无 blocks）→ 轻量 contract 视图模型
 function adaptLite(it) {
   const client = it.client || ''
+  const amt = (it.amount !== null && it.amount !== undefined && it.amount !== '')
+    ? util.fmtMoney(Number(it.amount), it.currency || 'HKD') : ''
   return {
     id: it.no, no: it.no, type: it.type,
     title: TYPE_LABELS[it.type] || it.type_label || it.type || '合約',
     sub: '', partyB: client, idNo: '',
-    amount: '', amountCn: '',
+    amount: amt, amountCn: '',
     date: util.fmtDateCn(it.created_at),
     customer: { nick: client.slice(-2) || '客戶', color: colorOf(client) },
     blocks: null, content: null, contentAvailable: false,
     currency: it.currency || '', filename: it.filename || '', createdAt: it.created_at || '',
     docStatus: it.doc_status || '',
+    docTotal: it.doc_total || 0, docDone: it.doc_done || 0,
     sample: isServerSample(it.no)
   }
 }

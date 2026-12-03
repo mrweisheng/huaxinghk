@@ -93,5 +93,4 @@
 
   <!-- 转发卡片图的离屏画布（见 admin.js 的 shareCard） -->
   <share-canvas id="shareCanvas" />
-  <dev-reset />
 </view>

@@ -1,5 +1,0 @@
-<!-- 测试工具：仅在开发版 / 体验版显示，正式版自动隐藏 -->
-<view class="dr-pill" wx:if="{{show}}" bindtap="onTap" hover-class="dr-hover">
-  <text class="dr-ic">🧪</text>
-  <text>清除測試資料</text>
-</view>

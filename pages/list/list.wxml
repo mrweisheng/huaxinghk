@@ -9,7 +9,7 @@
         <view class="lh-avatar lh-brand">華</view>
         <view class="lh-info">
           <view class="lh-hi">華星合同簽</view>
-          <view class="lh-sub">公司內部使用 · 下方為示例合約</view>
+          <view class="lh-sub">僅限客戶使用 · 下方為示例合約</view>
         </view>
         <view class="lh-login" bindtap="onLoginTap">WeChat 登入</view>
       </view>
@@ -74,6 +74,12 @@
               <view class="cc-status {{item.signed ? 's' : 'p'}}">{{item.signed ? '✓ 已簽署' : '待簽署'}}</view>
             </view>
             <view class="cc-meta">編號 <text class="b">{{item.no}}</text><block wx:if="{{item.amount}}"> · 金額 <text class="b">{{item.amount}}</text></block></view>
+            <view class="cc-doc" wx:if="{{item.signed && item.docStatus && !item.sample}}"
+                  data-id="{{item.id}}" catchtap="goMaterials" hover-class="hover-dim">
+              <text class="cc-doc-k">辦理資料</text>
+              <text class="cc-doc-st s-{{item.docStatus}}">{{item.docText}}</text>
+              <text class="cc-doc-go">查看 ›</text>
+            </view>
             <view class="cc-bottom">
               <block wx:if="{{item.signed}}">
                 <image wx:if="{{item.sigPath}}" class="cc-sig" src="{{item.sigPath}}" mode="aspectFit"></image>
@@ -110,5 +116,4 @@
   <login-sheet show="{{showLogin}}" reason="{{loginReason}}" sampleId="{{guest ? sampleId : ''}}"
     bindsuccess="onLoginSuccess" bindclose="onLoginClose" bindsample="onSampleBrowse" />
   <profile-sheet show="{{showProfile}}" bindclose="onProfileClose" bindsaved="onProfileSaved" />
-  <dev-reset />
 </view>

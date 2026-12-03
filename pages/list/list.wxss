@@ -66,3 +66,9 @@
                    box-shadow: 0 8rpx 22rpx rgba(237,143,6,.32); }
 .cc2-cta.ghost { background: #eef1f5; color: #47535f; }
 .cc2-arrow { color: #b9c0c7; font-size: 30rpx; }
+
+/* —— 業務關鍵標識 chips（2026-12-03 第二輪）：車牌/車型/口岸 —— */
+.cc2-facts { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 7rpx; }
+.cc2-fact { font-size: 22rpx; font-weight: 700; color: #4d5a52; background: #f0ede4;
+            border: 1rpx solid #e3ddcf; border-radius: 10rpx; padding: 4rpx 14rpx;
+            font-variant-numeric: tabular-nums; letter-spacing: .5rpx; }

@@ -279,7 +279,7 @@ function adaptLite(it) {
     ? util.fmtMoney(Number(it.amount), it.currency || 'HKD') : ''
   return {
     id: it.no, no: it.no, type: it.type,
-    title: TYPE_LABELS[it.type] || it.type_label || it.type || '合約',
+    title: (TYPE_LABELS[it.type] || it.type_label || it.type || '合約').split('（')[0],
     sub: '', partyB: client, idNo: '',
     amount: amt, amountCn: '',
     date: util.fmtDateCn(it.created_at),
@@ -288,6 +288,7 @@ function adaptLite(it) {
     currency: it.currency || '', filename: it.filename || '', createdAt: it.created_at || '',
     docStatus: it.doc_status || '',
     docTotal: it.doc_total || 0, docDone: it.doc_done || 0,
+    keyFacts: it.key_facts || [],
     sample: isServerSample(it.no)
   }
 }

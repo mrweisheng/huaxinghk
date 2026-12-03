@@ -72,6 +72,9 @@
               <view class="cc2-ic">{{item.ic}}</view>
               <view class="cc2-hg">
                 <view class="cc2-title">{{item.title}}</view>
+                <view class="cc2-facts" wx:if="{{item.keyFacts.length}}">
+                  <text class="cc2-fact" wx:for="{{item.keyFacts}}" wx:for-item="f" wx:key="*this">{{f}}</text>
+                </view>
                 <view class="cc2-client" wx:if="{{item.client}}">客戶：{{item.client}}</view>
                 <view class="cc2-client dim" wx:elif="{{item.sample}}">示例合約 · 可體驗流程</view>
               </view>

@@ -63,6 +63,7 @@ Page({
       band: biz.band, ic: biz.ic,
       docTotal: c.docTotal || 0,
       docDone: c.docDone || 0,
+      keyFacts: c.keyFacts || [],
       date: c.date,
       // 示例合同：游客看的是本地样例（只读）；登录用户的是服务端下发的本人示例（可签）
       sample: !!c.sample,

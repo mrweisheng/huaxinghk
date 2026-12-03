@@ -4,7 +4,7 @@
     <view class="sp-co">華星商務</view>
   </view>
   <view class="sp-title">華星合同簽</view>
-  <view class="sp-sub">公司內部使用 · 合約查閱與確認</view>
+  <view class="sp-sub">合約簽署 · 辦理資料提交</view>
   <view class="sp-loading"><view class="sp-dot"></view><view class="sp-dot"></view><view class="sp-dot"></view></view>
   <view class="sp-hint">{{hint}}</view>
 </view>

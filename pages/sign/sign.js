@@ -129,7 +129,7 @@ Page({
     this.setData({
       showProfile: true,
       requirePhone,
-      profileHint: requirePhone ? '簽署前需驗證手機號碼，號碼僅用於核實簽署人身份' : ''
+      profileHint: requirePhone ? '簽署前需驗證手機號碼，用於聯繫及留存簽署記錄' : ''
     })
   },
 
@@ -377,7 +377,7 @@ Page({
   async onConfirm() {
     const { hasInk, busy, id, phoneMasked } = this.data
     if (!hasInk || busy || !this._canvas || !this._ctx) return
-    // 合同签署先核验手机号：微信登录只能证明 openid，不能证明签署人
+    // 合同签署先校验手机号：微信登录只识别 openid；手机号用于联系与留存签署记录，不作强实名认证
     if (!phoneMasked) {
       wx.showToast({ title: '請先驗證手機號碼', icon: 'none' })
       this.setData({ showPhoneSheet: true })
@@ -465,6 +465,18 @@ Page({
 
   goList() {
     this.exitTo('list')
+  },
+
+  // 签署成功直接去提交办理资料（原型口径：主按钮给提交资料，也可稍后在列表/详情进入）
+  goMaterials() {
+    const no = this.data.rec && this.data.rec.no
+    if (!no) return
+    this.setData({ pageOrientation: 'portrait', isSigning: false, success: false })
+    this.setOrientation('portrait')
+    wx.redirectTo({
+      url: '/pages/materials/materials?no=' + no,
+      fail: () => wx.navigateTo({ url: '/pages/materials/materials?no=' + no })
+    })
   },
 
   exitTo(kind) {

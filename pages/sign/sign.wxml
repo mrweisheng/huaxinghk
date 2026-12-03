@@ -31,7 +31,7 @@
           <text wx:else class="sg-id-unverified">未驗證</text>
         </view>
       </view>
-      <view class="sg-id-note" wx:if="{{!phoneMasked}}">用於核實簽署人身份，簽署記錄只會保留遮蓋後的號碼</view>
+      <view class="sg-id-note" wx:if="{{!phoneMasked}}">用於聯繫及留存簽署記錄，頁面顯示時遮蓋部分數字</view>
     </view>
 
     <view class="sg-warn" wx:if="{{!phoneMasked}}">
@@ -108,7 +108,8 @@
             <view>簽署時間：{{fmtTime}}</view>
             <view wx:if="{{rec.phoneMasked}}">驗證手機號碼：{{rec.phoneMasked}}</view>
           </view>
-          <button class="btn-wx sg-btn" hover-class="hover-dim" bindtap="viewContract">查看已簽合約</button>
+          <button class="btn-wx sg-btn" wx:if="{{rec.canDocs}}" hover-class="hover-dim" bindtap="goMaterials">提交辦理資料</button>
+          <button class="btn-line sg-btn" hover-class="hover-dim" bindtap="viewContract">查看已簽合約</button>
           <button class="btn-line sg-btn" hover-class="hover-dim" bindtap="goList">進入合約列表</button>
         </view>
       </view>

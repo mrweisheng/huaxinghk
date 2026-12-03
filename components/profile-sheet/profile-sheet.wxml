@@ -2,7 +2,7 @@
   <view class="ps-panel" catchtap="noop">
     <view class="ps-handle"></view>
     <view class="ps-title">個人資料</view>
-    <view class="ps-sub">{{hint || '用於合約簽署頁展示，選填，可隨時修改'}}</view>
+    <view class="ps-sub">{{hint || '頭像及暱稱用於簽署頁展示，選填；手機號碼用於聯繫及留存簽署記錄'}}</view>
 
     <!-- 隐私协议未同意时，头像昵称接口会被微信拦截 -->
     <view class="ps-privacy" wx:if="{{needsPrivacy}}">
@@ -31,7 +31,7 @@
       </view>
 
       <view class="ps-field">
-        <view class="ps-label">手機號碼<text class="ps-opt">{{requirePhone ? '簽署前必須提供' : '用於核實簽署人身份'}}</text></view>
+        <view class="ps-label">手機號碼<text class="ps-opt">{{requirePhone ? '簽署前必須提供' : '用於聯繫及留存簽署記錄'}}</text></view>
         <view wx:if="{{phoneMasked}}" class="ps-phone-done"><text class="ps-phone-ok">✓</text>{{phoneMasked}}</view>
         <view wx:else class="ps-phone-btn" hover-class="hover-dim" bindtap="openPhone">WeChat 手機號碼快速驗證</view>
       </view>
@@ -42,10 +42,10 @@
       <button class="btn-line ps-skip" hover-class="hover-dim" bindtap="onClose" disabled="{{busy}}">稍後再說</button>
     </form>
 
-    <view class="ps-note">頭像及暱稱只用於展示；手機號碼只用於核實簽署人身份，顯示時會遮蓋部分數字</view>
+    <view class="ps-note">頭像及暱稱只用於展示；手機號碼用於聯繫及留存簽署記錄，顯示時會遮蓋部分數字</view>
   </view>
 </view>
 
 <!-- 手机号验证弹层：与个人资料层同级，叠在上面（放在面板外，避免被面板的动画变换影响定位） -->
-<phone-sheet show="{{showPhone}}" reason="手機號碼用於核實簽署人身份，驗證後才能簽署合約"
+<phone-sheet show="{{showPhone}}" reason="手機號碼用於聯繫及留存簽署記錄，驗證後才能簽署合約"
   bindsuccess="onPhoneDone" bindclose="onPhoneClose" />

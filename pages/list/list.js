@@ -5,6 +5,11 @@ const api = require('../../utils/api')
 const config = require('../../utils/config')
 const util = require('../../utils/util')
 
+// 办理资料状态文案（已签合同；服务端在合同上带 doc_status）
+const DOC_TEXT = {
+  none: '待提交', draft: '待完善', reviewing: '審核中', correction: '需補正', done: '已齊全'
+}
+
 Page({
   data: {
     guest: false,
@@ -44,6 +49,8 @@ Page({
       sample: !!it.contract.sample,
       signed: !!it.signed,
       pinned: !!it.pinned,
+      docStatus: it.contract.docStatus || '',
+      docText: DOC_TEXT[it.contract.docStatus] || '',
       sigPath: it.signed ? it.signed.sigPath : '',
       sigText: it.signed ? it.signed.sigText : '',
       timeText: it.signed ? util.fmtShort(it.signed.time) : ''
@@ -129,6 +136,12 @@ Page({
       return
     }
     wx.navigateTo({ url: `/pages/contract/contract?id=${id}` })
+  },
+
+  // 办理资料入口（已签合同的资料状态条）
+  goMaterials(e) {
+    const id = e.currentTarget.dataset.id
+    if (id) wx.navigateTo({ url: '/pages/materials/materials?no=' + id })
   },
 
   onLoginTap() {

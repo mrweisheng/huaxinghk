@@ -92,6 +92,7 @@
       <view class="no">合約編號 {{signed.no}}</view>
     </view>
     <button class="btn-line" hover-class="hover-dim" bindtap="onDownload">下載合約</button>
+    <button class="btn-line gold" hover-class="hover-dim" bindtap="goMaterials">辦理資料</button>
     <button class="btn-line" hover-class="hover-dim" bindtap="goList">合約列表</button>
   </view>
 

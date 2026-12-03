@@ -195,6 +195,11 @@ Page({
     wx.navigateTo({ url: '/pages/list/list' })
   },
 
+  // 办理资料入口（已签合同）：上传/补正办理所需资料
+  goMaterials() {
+    wx.navigateTo({ url: '/pages/materials/materials?no=' + this.data.id })
+  },
+
   goHome() {
     wx.reLaunch({ url: '/pages/index/index' })
   },

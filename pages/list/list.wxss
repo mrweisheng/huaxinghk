@@ -11,4 +11,13 @@
   border: 1rpx solid rgba(63,140,255,.3); padding: 4rpx 14rpx; border-radius: 999rpx; font-weight: 600; }
 .list-hint { font-size: 21rpx; color: #999; text-align: center; margin: -8rpx 0 20rpx; line-height: 1.6; }
 .empty > view:last-child { white-space: pre-line; }
-.internal-foot { text-align: center; font-size: 19rpx; color: #b7bcc2; padding: 28rpx 20rpx 10rpx; line-height: 1.6; }
+.internal-foot { text-align: center; font-size: 19rpx; color: #b7bcc2; padding: 28rpx 20rpx 10rpx; line-height: 1.6; }/* —— 办理资料状态条（已签合同卡片内） —— */
+.cc-doc { display: flex; align-items: center; margin-top: 14rpx; padding: 14rpx 18rpx;
+  background: #f8faf9; border: 1rpx solid var(--line); border-radius: 14rpx; }
+.cc-doc-k { font-size: 22rpx; color: #666; font-weight: 600; }
+.cc-doc-st { font-size: 22rpx; font-weight: 700; margin-left: 12rpx; }
+.cc-doc-st.s-none, .cc-doc-st.s-draft { color: var(--amber-deep, #d48806); }
+.cc-doc-st.s-reviewing { color: var(--adm, #3f8cff); }
+.cc-doc-st.s-correction { color: var(--seal, #d0342c); }
+.cc-doc-st.s-done { color: var(--wx, #07c160); }
+.cc-doc-go { margin-left: auto; font-size: 21rpx; color: #999; }

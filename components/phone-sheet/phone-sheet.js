@@ -13,7 +13,7 @@ Component({
   options: { styleIsolation: 'apply-shared' },
   properties: {
     show: { type: Boolean, value: false },
-    reason: { type: String, value: '簽署前需要驗證手機號碼，用於確認簽署人身份' }
+    reason: { type: String, value: '簽署前需要驗證手機號碼，用於聯繫及留存簽署記錄' }
   },
   data: {
     busy: false,

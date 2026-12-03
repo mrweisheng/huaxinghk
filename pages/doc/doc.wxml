@@ -9,7 +9,7 @@
         <view class="doc-sh">{{item.h}}</view>
         <view class="doc-p">{{item.p}}</view>
       </view>
-      <view class="doc-foot">本小程式僅面向{{companyName}}及其已有客戶。本頁為示例文本，正式發佈前請由法務審核替換。</view>
+      <view class="doc-foot">本小程式僅面向{{companyName}}及其已有客戶。如對本頁內容有任何疑問，請聯絡本公司負責同事。</view>
     </view>
   </scroll-view>
 </view>

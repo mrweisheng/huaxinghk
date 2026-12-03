@@ -5,7 +5,8 @@
     "pages/sign/sign",
     "pages/list/list",
     "pages/admin/admin",
-    "pages/doc/doc"
+    "pages/doc/doc",
+    "pages/materials/materials"
   ],
   "window": {
     "navigationBarTextStyle": "black",

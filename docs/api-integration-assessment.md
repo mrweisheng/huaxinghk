@@ -1,6 +1,10 @@
 # 线上接口接入评估（小程序登录 + 对外合同查询）
 
-> **处理状态（2026-11-24）**：本文是接入前的评估记录，下面的结论保留作背景。目前的实际实现见 [login-and-profile.md](login-and-profile.md)。各待定项的现状：
+> **历史文档警告（2026-11-28）**：本文是接入前的评估记录，**正文仅作历史背景，不代表当前实现**。其中“没有我的合同接口”“服务端不校验手机号”“不记录签署人”“用户无 role”等结论均已过时，请勿引用正文作为现状依据。
+>
+> 当前业务关系与签署流程见 [业务与签署流程说明.md](业务与签署流程说明.md)；当前登录、资料和接口实现见 [login-and-profile.md](login-and-profile.md)。
+>
+> **处理状态（2026-11-24）**：下面的结论保留作背景。目前的实际实现见 [login-and-profile.md](login-and-profile.md)。各待定项的现状：
 >
 > | 项 | 现状 |
 > |---|---|
@@ -162,7 +166,7 @@
 | `contract` 字段：`id/no/title/sub/partyB/idNo/amount/amountCn/date/customer/clauses[]` | `no/type/type_label/client/signed/signed_at/blocks/content` | **模型不兼容**，需适配层 |
 | [contract-paper](../components/contract-paper/contract-paper.js) 只渲染 `clauses[{h,p}]` | 7 种 block（含二维表格、签署版式） | **新增渲染组件**，不是替换 |
 | 甲方名来自本地常量 `PARTY_A`（`华星商务服务有限公司`） | 例子里是 `华星资源开发有限公司` | 应以 blocks 文本为准；主体名差异需确认（见 Q6） |
-| [contract.js](../pages/contract/contract.js) `makeSeal()` L216–237 + [seal.js](../utils/seal.js) canvas 画章 | `company-seal.png` / `company-sign.png` | 删掉自绘章，改为叠图；`stamped=false` 时不叠 |
+| [contract.js](../pages/contract/contract.js) `makeSeal()` L216–237 + `utils/seal.js`（已删除） canvas 画章 | `company-seal.png` / `company-sign.png` | 删掉自绘章，改为叠图；`stamped=false` 时不叠 |
 | 签署区显示 `signed.nickname / sigText / no / time` | 只有 `signed_at` + 签名图 | UI 改写 |
 | 阅读进度门禁 L90–118 | 纯前端行为 | 保留，但注意它不是安全边界 |
 

@@ -1,0 +1,107 @@
+<view class="page">
+  <navigation-bar title="辦理資料" background="#07c160" color="#ffffff" back="{{true}}"></navigation-bar>
+
+  <scroll-view class="body" scroll-y>
+    <view class="mt-loading" wx:if="{{loading}}">載入中…</view>
+
+    <view class="mt-error" wx:elif="{{error}}">
+      <view class="mt-error-t">{{error}}</view>
+      <button class="btn-line" hover-class="hover-dim" bindtap="retry">重試</button>
+    </view>
+
+    <!-- 该业务类型没有资料配置（如收车暂未开放） -->
+    <view class="mt-none" wx:elif="{{!configured}}">
+      <view class="mt-none-ic">🗂</view>
+      <view>此業務暫無需上傳的資料</view>
+      <view class="mt-none-sub">如後續需要，公司同事會另行通知</view>
+    </view>
+
+    <block wx:else>
+      <!-- 状态卡 -->
+      <view class="mt-head st-{{statusCls}}">
+        <view class="mt-head-l">
+          <view class="mt-head-t">{{statusText}}</view>
+          <view class="mt-head-s" wx:if="{{statusSub}}">{{statusSub}}</view>
+        </view>
+        <view class="mt-progress" wx:if="{{requiredTotal}}">{{requiredDone}}/{{requiredTotal}}</view>
+      </view>
+
+      <!-- 圖級待辦（2026-12-03）：後台標記哪張需重拍，點立即替換一步完成 -->
+      <view class="mt-todo" wx:if="{{todo.length}}">
+        <view class="mt-todo-h">⚠ 需重拍 <text class="mt-todo-n">{{todo.length}} 項</text></view>
+        <view class="mt-todo-row" wx:for="{{todo}}" wx:key="key">
+          <view class="mt-todo-copy">
+            <view class="mt-todo-t">{{item.name}}</view>
+            <view class="mt-todo-s" wx:if="{{item.reason}}">{{item.reason}}</view>
+          </view>
+          <button class="mt-todo-btn" hover-class="hover-dim"
+                  data-id="{{item.itemId}}" data-idx="{{item.idx}}" catchtap="startReplace">立即替換</button>
+        </view>
+      </view>
+
+      <!-- 需补正提醒（僅舊式整項退回、無圖級標記時顯示） -->
+      <view class="mt-alert bad" wx:if="{{rejectedText && !todo.length}}">
+        <view class="mt-alert-t">需補正：{{rejectedText}}</view>
+        <view class="mt-alert-s">請按退回原因重拍上傳，重新上傳後會再次進入核驗</view>
+      </view>
+
+      <!-- 业务提示条（如非永久居民另附五证） -->
+      <view class="mt-alert" wx:for="{{notes}}" wx:key="*this">
+        <view class="mt-alert-s">{{item}}</view>
+      </view>
+
+      <!-- 分组清单 -->
+      <view class="mt-group" wx:for="{{groups}}" wx:for-item="g" wx:key="role">
+        <view class="mt-gtitle">{{g.title}}</view>
+
+        <view class="mt-item" wx:for="{{g.items}}" wx:for-item="item" wx:key="id">
+          <view class="mt-item-top">
+            <view class="mt-item-name">
+              {{item.name}}
+              <text class="mt-tag" wx:if="{{item.conditional}}">按需{{item.condition_note ? ' · ' + item.condition_note : ''}}</text>
+            </view>
+            <view class="mt-pill p-{{item.status}}">{{item.statusText}}</view>
+          </view>
+
+          <view class="mt-req" wx:if="{{item.requirement}}">{{item.requirement}}</view>
+          <view class="mt-guide" wx:if="{{item.guide}}">💡 {{item.guide}}</view>
+
+          <!-- 信息类：直接填写 -->
+          <view class="mt-info" wx:if="{{item.kind === 'info'}}">
+            <input class="mt-inp" value="{{item.value}}" placeholder="請填寫" placeholder-class="mt-ph-txt"
+                   disabled="{{!item.canEdit}}" data-id="{{item.id}}" bindblur="onInfoBlur" />
+          </view>
+
+          <!-- 照片类：多图缩略 + 新增；被標記的圖紅框角標，點擊直接進替換 -->
+          <view class="mt-photos" wx:else>
+            <view class="mt-ph {{f.marked ? 'mt-ph-flagged' : ''}}"
+                  wx:for="{{item.files}}" wx:for-item="f" wx:for-index="fi" wx:key="idx">
+              <image wx:if="{{f.path}}" class="mt-ph-img" src="{{f.path}}" mode="aspectFill"
+                     data-id="{{item.id}}" data-idx="{{fi}}" bindtap="onTapPhoto"></image>
+              <view wx:else class="mt-ph-img mt-ph-load"></view>
+              <view class="mt-ph-ribbon" wx:if="{{f.marked}}">需重拍</view>
+              <view class="mt-ph-x" wx:if="{{item.canDelete && !f.marked}}" data-id="{{item.id}}" data-idx="{{fi}}"
+                    catchtap="onDeleteFile">✕</view>
+            </view>
+            <view class="mt-ph mt-ph-add" wx:if="{{item.canAdd}}" data-id="{{item.id}}"
+                  bindtap="onChoose" hover-class="hover-dim">＋</view>
+          </view>
+
+          <view class="mt-reason" wx:if="{{item.status === 'rejected' && item.reject_reason && !todo.length}}">退回原因：{{item.reject_reason}}</view>
+        </view>
+      </view>
+
+      <view class="mt-tip">上傳完成不等於審核通過；提交後公司會逐項核驗。標註「按需」的資料可稍後補充，不影響提交。</view>
+      <view class="mt-foot-space"></view>
+    </block>
+  </scroll-view>
+
+  <view class="action-bar" wx:if="{{configured && !loading && !error}}">
+    <view class="ab-txt"><view>{{submitHint}}</view></view>
+    <button wx:if="{{docStatus === 'none' || docStatus === 'draft'}}" class="btn-wx"
+            hover-class="hover-dim" bindtap="onSubmit" disabled="{{!canSubmit || submitting}}">
+      {{submitting ? '提交中…' : '確認提交'}}</button>
+    <button wx:elif="{{docStatus === 'done'}}" class="btn-line" disabled>✓ 已齊全</button>
+    <button wx:else class="btn-line" disabled>已提交待核驗</button>
+  </view>
+</view>

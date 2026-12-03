@@ -67,7 +67,16 @@ const SERVER_MSGS = {
   '该合同模板缺少客户签名栏，无法合成签名': '此合約的模板沒有客戶簽名欄，無法加入簽名',
   '微信登录未启用（服务器未配置 WX_APPID/WX_APP_SECRET）': 'WeChat 登入暫未開放，請稍後再試',
   '对外查询接口未启用（服务器未配置 OPEN_API_KEY）': '查詢服務暫未開放',
-  'API Key 不正确': '查詢服務設定有誤'
+  'API Key 不正确': '查詢服務設定有誤',
+  '合同尚未签署，暂不能提交资料': '請先完成簽署，再提交辦理資料',
+  '该合同类型没有资料配置': '此業務暫無需上傳的資料',
+  '照片不能超过 10MB': '相片不能超過 10MB，請壓縮後重試',
+  '不支持的图片格式': '暫不支援此圖片格式',
+  '该资料正在审核中，如需修改请先联系公司': '此資料正在核驗中，如需修改請先聯絡本公司',
+  '该资料已核验通过，不能修改': '此資料已核驗通過，無需再修改',
+  '请先完成必填资料再提交': '請先完成必填資料再提交',
+  '请先填写内容': '請先填寫內容',
+  '资料已提交，无需重复提交': '資料已提交，無需重複提交'
 }
 const STATUS_MSGS = {
   400: '請求內容有誤',
@@ -247,6 +256,7 @@ function adaptDetail(d) {
     content: d.content || null,
     contentAvailable: !!d.content_available,
     currency, filename: d.filename || '', createdAt: d.created_at || '',
+    docStatus: d.doc_status || '',
     sample: isServerSample(d.no)
   }
 }
@@ -274,6 +284,7 @@ function adaptLite(it) {
     customer: { nick: client.slice(-2) || '客戶', color: colorOf(client) },
     blocks: null, content: null, contentAvailable: false,
     currency: it.currency || '', filename: it.filename || '', createdAt: it.created_at || '',
+    docStatus: it.doc_status || '',
     sample: isServerSample(it.no)
   }
 }
@@ -650,6 +661,7 @@ async function sign(id, { dataUrl }) {
   return ok({
     time: Date.now(),
     no: id,
+    canDocs: !isServerSample(id),
     sigPath: dataUrl, // 本地即时展示；复看时从服务端取签名图
     sigText: '',
     nickname: s.nickname || 'WeChat 用戶',
@@ -657,6 +669,76 @@ async function sign(id, { dataUrl }) {
     signedFilename: res.data.signed_filename || '',
     bound: !!res.data.bound
   })
+}
+
+// —— 办理资料：签署后按清单提交照片 / 填写信息，公司逐项核验 ——
+// 清单由服务端按业务类型下发（doc_templates 快照）；资料图片一律私有存储，
+// <image> 带不了 Bearer 头，统一用 wx.downloadFile 取临时路径（按 URL 缓存）。
+async function materials(no) {
+  if (isGuestSample(no)) return fail(400, '示例合約不支援資料提交')
+  return request('GET', `/api/users/me/contracts/${no}/materials`, { auth: 'bearer' })
+}
+// 单项上传一张照片（multipart，服务端限 10MB/张；一项可多张，如身份证正反面）
+// replaceIdx>=0：圖級替換——原位頂掉被標記需重拍的那張（2026-12-03）
+function uploadMaterial(no, itemId, tempPath, replaceIdx) {
+  const id = getIdentity()
+  if (!id || !id.token) return Promise.resolve(fail(401, '未登入'))
+  const q = (replaceIdx !== undefined && replaceIdx !== null && replaceIdx >= 0)
+    ? '?replace_idx=' + replaceIdx : ''
+  return new Promise(resolve => {
+    wx.uploadFile({
+      url: `${config.BASE_URL}/api/users/me/contracts/${no}/materials/${itemId}/upload${q}`,
+      filePath: tempPath,
+      name: 'file',
+      header: { Authorization: 'Bearer ' + id.token },
+      timeout: 60000,
+      success: r => {
+        let body = null
+        try { body = typeof r.data === 'string' ? JSON.parse(r.data) : r.data } catch (e) { /* ignore */ }
+        if (r.statusCode >= 200 && r.statusCode < 300 && body) return resolve(ok(body))
+        const detail = body && typeof body.detail === 'string' ? body.detail : ''
+        resolve(fail(r.statusCode, localMsg(r.statusCode, detail)))
+      },
+      fail: () => resolve(fail(-1, '網絡異常，請稍後重試'))
+    })
+  })
+}
+// 信息类资料（电话号码 / 邮箱等）：直接保存文字
+function saveMaterialInfo(no, itemId, value) {
+  return request('PUT', `/api/users/me/contracts/${no}/materials/${itemId}`, {
+    auth: 'bearer',
+    data: { value: String(value || '').trim() }
+  })
+}
+// 删除一项资料里的一张照片（草稿阶段；已退回的项可先删旧照再重传）
+function deleteMaterialFile(no, itemId, fileIndex) {
+  return request('DELETE', `/api/users/me/contracts/${no}/materials/${itemId}?file=${fileIndex}`, { auth: 'bearer' })
+}
+// 确认提交：草稿 → 公司逐项核验；必填资料不齐服务端会拒绝
+function submitMaterials(no) {
+  return request('POST', `/api/users/me/contracts/${no}/materials/submit`, { auth: 'bearer' })
+}
+// 资料图片临时路径。未取到（无权 / 网络）不缓存，页面下次刷新会重试
+const docFileCache = {}
+function fetchMaterialFile(no, itemId, idx) {
+  const key = `${no}/${itemId}/${idx}`
+  if (docFileCache[key]) return docFileCache[key]
+  const id = getIdentity()
+  if (!id || !id.token) return Promise.resolve('')
+  docFileCache[key] = new Promise(resolve => {
+    wx.downloadFile({
+      url: `${config.BASE_URL}/api/users/me/contracts/${no}/materials/${itemId}/file?i=${idx}`,
+      header: { Authorization: 'Bearer ' + id.token },
+      timeout: 20000,
+      success: r => {
+        const path = r.statusCode === 200 && r.tempFilePath ? r.tempFilePath : ''
+        if (!path) delete docFileCache[key]
+        resolve(path)
+      },
+      fail: () => { delete docFileCache[key]; resolve('') }
+    })
+  })
+  return docFileCache[key]
 }
 
 // ——【模拟数据·服务端无接口】置顶 / 催签 / 转发统计 ——
@@ -713,6 +795,12 @@ module.exports = {
   myContracts: withAuth(myContracts),
   allContracts: withAuth(allContracts),
   sign: withAuth(sign),
+  materials: withAuth(materials),
+  uploadMaterial: withAuth(uploadMaterial),
+  saveMaterialInfo: withAuth(saveMaterialInfo),
+  deleteMaterialFile: withAuth(deleteMaterialFile),
+  submitMaterials: withAuth(submitMaterials),
+  fetchMaterialFile,
   togglePin: withAuth(togglePin),
   remind: withAuth(remind),
   logForward: withAuth(logForward)
